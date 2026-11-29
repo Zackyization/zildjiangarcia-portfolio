@@ -13,9 +13,9 @@
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@netlify/blobs": "^10.0.2",
-    "@next/mdx": "^16.0.3",
+    "@next/mdx": "^16.4.5",
     "gray-matter": "^4.0.1",
-    "next": "16.0.8",
+    "next": "16.4.5",
     "next-mdx-remote": "5.0.0",
     "react": "19.2.1",
     "react-dom": "19.2.1",
@@ -31,8 +31,13 @@
     "autoprefixer": "^10.4.22",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.0.3",
+    "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "pnpm": {
+    "overrides": {
+      "flatted": ">=3.4.2"
+    }
   }
 }
