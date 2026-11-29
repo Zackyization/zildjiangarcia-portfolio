@@ -16,14 +16,18 @@ export function generatePageMetadata({
   keywords = [],
 }: GenerateMetadataParams): Metadata {
   const url = `https://zildjiangarcia.dev${path}`;
-  
+
   return {
     title,
     description,
     keywords: [
       "Zildjian Garcia",
-      "Frontend Developer",
-      "Software Engineer",
+      "Zee Jay",
+      "Product Engineer",
+      "UI/UX Designer",
+      "Design Engineering",
+      "Google",
+      "Singapore",
       "Portfolio",
       ...keywords,
     ],

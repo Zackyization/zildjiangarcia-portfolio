@@ -1,131 +1,256 @@
+import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { TiDownload } from "react-icons/ti";
 import { SiGithub } from "react-icons/si";
+import { FiArrowUpRight, FiPlay } from "react-icons/fi";
 import { AvailabilityIndicator } from "@/components/home/AvailabilityIndicator/AvailabilityIndicator";
 import { HeroImage } from "@/components/home/HeroImage/HeroImage";
-import { MemphisField } from "@/components/home/MemphisField/MemphisField";
+import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { WorkCard } from "@/components/works/WorkCard/WorkCard";
+import { getAllPublishedWorks } from "@/lib/mdx-works";
+import { LAB_ITEMS } from "@/content/lab/lab-items";
 
 export const metadata: Metadata = {
-  title: "Zildjian Garcia - Budding Frontend Developer",
+  title: "Zildjian Garcia - Product Engineer & UI/UX Designer",
   description:
-    "Hey there, I'm Zildjian but you can call me Zee Jay, a Frontend lover based in Singapore, check out my portfolio website!",
-  openGraph: {
-    title: "Zildjian Garcia - Budding Frontend Developer",
-    description:
-      "Hey there, I'm Zildjian but you can call me Zee Jay, a Frontend lover based in Singapore, check out my portfolio website!",
-    url: "zildjiangarcia.dev",
-    siteName: "Zildjian Garcia's Portfolio",
-    images: [
-      {
-        url: "/og-image.webp",
-        width: 1200,
-        height: 630,
-        alt: "Zildjian Garcia - Frontend Developer",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Zildjian Garcia - Budding Frontend Developer",
-    description:
-      "Hey there, I'm Zildjian but you can call me Zee Jay, a Frontend lover based in Singapore, check out my portfolio website!",
-    images: ["/og-image.webp"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+    "Hey there. I'm Zildjian, you can call me Zee Jay. Product Engineer and UI/UX Designer building at Google in Singapore.",
 };
 
 export default function Home() {
+  const works = getAllPublishedWorks();
+  const featuredWorks = works.slice(0, 3);
+  const labPreview = LAB_ITEMS.slice(0, 3);
+
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden">
-      <MemphisField />
-      <div className="relative flex max-w-7xl px-6 py-4">
-        <div className="grid grid-cols-4 md:grid-cols-12 gap-4">
-          <div className="col-span-4 md:col-span-12 lg:col-span-6 relative z-10">
-            {/* Introductory text */}
-            <div>
-              <p className="font-outfit text-xl">Hello there!</p>
-              <p className="font-outfit text-xl">
-                My name is <span className="text-primary">Zildjian</span>, but
-                you can call me <span className="text-primary">Zee Jay</span>.
-              </p>
-              <h1 className="jumbotron text-highlighted-text mt-4">
-                Budding Frontend Developer
-              </h1>
-              <span className="flex flex-row justify-between mt-6">
-                <p className="font-outfit text-xl font-bold uppercase tracking-[7px] text-tertiary-text text-right md:text-left">
-                  Based in Singapore
-                </p>
-              </span>
-            </div>
+    <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-14 pb-8 space-y-24">
+      {/* 1. Hero Section */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div className="lg:col-span-7 space-y-6">
+          <AvailabilityIndicator status="building-at-google" />
 
-            {/* Hero image - ONLY visible on mobile */}
-            <HeroImage className="lg:hidden items-center mt-8 md:-mt-24 md:-mr-36 relative z-0" />
-
-            {/* Resume download & Github links */}
-            <div className="mt-28">
-              <div className="flex justify-center">
-                <AvailabilityIndicator status="unavailable" />
-              </div>
-              <div className="mt-4 flex justify-evenly">
-                <a
-                  href="https://docs.google.com/document/d/17DOzHTPwQtKAawY_oICZjTF5Ntfja1Zu/edit?usp=sharing&ouid=103135169068416237715&rtpof=true&sd=true"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg px-6 py-3 font-outfit text-2xl font-bold text-primary transition-colors hover:bg-(--primary-color)/5"
-                >
-                  <TiDownload size={32} aria-hidden="true" />
-                  Resume
-                </a>
-                <a
-                  href="https://github.com/Zackyization"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg px-6 py-3 font-outfit text-2xl font-bold text-white transition-colors hover:bg-white/5"
-                >
-                  <SiGithub size={32} aria-hidden="true" />
-                  Github
-                </a>
-              </div>
-            </div>
-
-            {/* Short write-up */}
-            <article className="mt-8 flex justify-center">
-              <section className="w-full md:w-3/4 lg:w-full">
-                <h2 className="uppercase font-outfit text-lg text-tertiary-text">
-                  Nanyang Technological University Computer Fresh Graduate
-                </h2>
-                <p className="text-justify mt-4 text-muted-text">
-                  Hello! I enjoy writing code, making UI/UX designs and helping
-                  to make things look great in the www.
-                </p>
-                <p className="text-justify mt-2 text-muted-text">
-                  I build clean and responsive user interfaces and enjoy turning
-                  ideas into smooth, usable experiences. Most of my work
-                  revolves around React, TypeScript and modern frontend tooling,
-                  but I also handle backend tasks when needed. I care about good
-                  design, clear structure and helping teams move faster with
-                  well-built components.
-                </p>
-              </section>
-            </article>
+          <div className="space-y-3">
+            <p className="font-outfit text-lg sm:text-xl text-secondary-text">
+              Hey there. I&apos;m{" "}
+              <span className="font-bold text-primary-text">Zildjian</span>, you
+              can call me{" "}
+              <span className="font-bold text-primary">Zee Jay</span>.
+            </p>
+            <h1 className="font-outfit text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-tight leading-[1.03] text-primary-text">
+              Product Engineer &amp;{" "}
+              <span className="text-primary">UI/UX Designer</span>
+            </h1>
+            <p className="font-outfit text-xs sm:text-sm font-bold uppercase tracking-[0.28em] text-muted-text pt-1">
+              Based in Singapore
+            </p>
           </div>
 
-          {/* Hero image - ONLY visible on desktop, right column */}
-          <HeroImage className="hidden lg:flex col-span-1 md:col-span-6 justify-center" />
+          {/* Mobile Hero Portrait */}
+          <HeroImage className="lg:hidden py-2" />
+
+          {/* Zeejay-voice Philosophy */}
+          <LiquidGlassCard className="p-5 sm:p-6" interactive>
+            <div className="space-y-3 text-base sm:text-[17px] leading-relaxed text-secondary-text">
+              <p className="font-outfit font-bold text-primary-text">
+                Ok so here&apos;s how I work.
+              </p>
+              <p>
+                I&apos;m a Product Engineer and UI/UX Designer currently building
+                at Google in Singapore.
+              </p>
+              <p>
+                For me, good software starts with removing friction for the
+                person actually using it. I like taking messy workflows,
+                figuring out the simplest shape in Figma, and shipping the real
+                thing in React and TypeScript without getting bogged down in
+                fluff.
+              </p>
+            </div>
+          </LiquidGlassCard>
+
+          {/* Primary CTAs */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <MagneticButton>
+              <Link
+                href="/works"
+                data-cursor="Explore"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-outfit text-sm font-bold text-white shadow-[0_10px_28px_var(--primary-glow)] transition-transform hover:scale-105"
+              >
+                <span>Check Out My Works</span>
+                <FiArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </MagneticButton>
+
+            <MagneticButton>
+              <a
+                href="https://docs.google.com/document/d/17DOzHTPwQtKAawY_oICZjTF5Ntfja1Zu/edit?usp=sharing&ouid=103135169068416237715&rtpof=true&sd=true"
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="Resume"
+                className="inline-flex items-center gap-2 rounded-full liquid-glass px-5 py-3 font-outfit text-sm font-bold text-primary-text transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <TiDownload size={19} aria-hidden="true" />
+                <span>Resume</span>
+              </a>
+            </MagneticButton>
+
+            <MagneticButton>
+              <a
+                href="https://github.com/Zackyization"
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="GitHub"
+                className="inline-flex items-center gap-2 rounded-full liquid-glass px-5 py-3 font-outfit text-sm font-bold text-primary-text transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <SiGithub size={18} aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+            </MagneticButton>
+          </div>
         </div>
-      </div>
+
+        {/* Desktop Hero Portrait */}
+        <HeroImage className="hidden lg:flex lg:col-span-5 justify-end" />
+      </section>
+
+      {/* 2. Selected Works */}
+      <section className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-outfit text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              Selected Works
+            </p>
+            <h2 className="mt-1 font-outfit text-3xl sm:text-4xl font-bold text-primary-text">
+              Things I designed and built
+            </h2>
+          </div>
+          <Link
+            href="/works"
+            data-cursor="All"
+            className="inline-flex items-center gap-1.5 font-outfit text-sm font-bold text-secondary-text hover:text-primary transition-colors"
+          >
+            <span>View all works</span>
+            <FiArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div
+          className={`grid grid-cols-1 gap-6 ${
+            featuredWorks.length === 1
+              ? "md:grid-cols-1 max-w-2xl"
+              : featuredWorks.length === 2
+                ? "md:grid-cols-2"
+                : "md:grid-cols-2 lg:grid-cols-3"
+          }`}
+        >
+          {featuredWorks.map((work) => (
+            <WorkCard
+              key={work.slug}
+              title={work.title}
+              summary={work.summary}
+              image={work.coverImage}
+              tags={work.tags}
+              category={work.category}
+              slug={work.slug}
+              datePublished={work.datePublished}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 3. UI Lab Preview */}
+      <section className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-outfit text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              Design Playground
+            </p>
+            <h2 className="mt-1 font-outfit text-3xl sm:text-4xl font-bold text-primary-text">
+              From the UI Lab
+            </h2>
+          </div>
+          <Link
+            href="/lab"
+            data-cursor="Inspect"
+            className="inline-flex items-center gap-1.5 font-outfit text-sm font-bold text-secondary-text hover:text-primary transition-colors"
+          >
+            <span>Open UI Lab</span>
+            <FiArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {labPreview.map((item) => (
+            <Link key={item.id} href="/lab" data-cursor="Inspect" className="block">
+              <LiquidGlassCard className="h-full p-4">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-black/20">
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover/glass:scale-105"
+                  />
+                  <span className="absolute left-3 top-3 rounded-full liquid-glass-strong px-2.5 py-1 font-outfit text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {item.tag}
+                  </span>
+                </div>
+                <h3 className="mt-3.5 font-outfit text-lg font-bold text-primary-text group-hover/glass:text-primary transition-colors">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-sm text-secondary-text line-clamp-2">
+                  {item.frictionRemoved}
+                </p>
+              </LiquidGlassCard>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Multiver Arcade Teaser */}
+      <section>
+        <LiquidGlassCard className="p-6 sm:p-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-8 space-y-3">
+              <p className="font-outfit text-xs font-bold uppercase tracking-[0.22em] text-primary">
+                Quick Break
+              </p>
+              <h2 className="font-outfit text-2xl sm:text-4xl font-bold text-primary-text">
+                Play Multiver &amp; the Hippodogs
+              </h2>
+              <p className="text-base text-secondary-text max-w-xl leading-relaxed">
+                Got 30 seconds? Help Multiver catch falling hippodogs and clean
+                UI pills while dodging Scope Creep, Em Dashes, and messy
+                modals.
+              </p>
+              <div className="pt-2">
+                <MagneticButton>
+                  <Link
+                    href="/play"
+                    data-cursor="Play"
+                    className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-outfit text-sm font-bold text-white shadow-[0_10px_28px_var(--primary-glow)] transition-transform hover:scale-105"
+                  >
+                    <FiPlay size={16} aria-hidden="true" />
+                    <span>Launch Mini-Game</span>
+                  </Link>
+                </MagneticButton>
+              </div>
+            </div>
+
+            <div className="md:col-span-4 flex justify-center">
+              <div className="relative h-36 w-full max-w-[260px] overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[#f5f5f7] p-3">
+                <Image
+                  src="/assets/error_hippo_dogs.svg"
+                  alt="Multiver and his fellow hippodogs"
+                  fill
+                  loading="eager"
+                  className="object-contain p-2 transition-transform duration-500 group-hover/glass:scale-105"
+                />
+              </div>
+            </div>
+          </div>
+        </LiquidGlassCard>
+      </section>
     </div>
   );
 }

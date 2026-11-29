@@ -1,3 +1,5 @@
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+
 interface PaginationProps {
   totalPages: number;
   currentPage: number;
@@ -12,32 +14,27 @@ export function Pagination({
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <div className="flex items-center justify-center gap-4 mt-12">
+    <div className="flex items-center justify-center gap-3 mt-12">
       <button
+        type="button"
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg text-white disabled:opacity-30 hover:bg-white/5 transition-colors cursor-pointer"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full liquid-glass text-primary-text disabled:opacity-30 hover:border-primary/50 transition-colors cursor-pointer"
         aria-label="Previous page"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M15 18l-6-6 6-6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
+        <FiChevronLeft size={18} aria-hidden="true" />
       </button>
 
       <div className="flex gap-2">
         {pages.map((page) => (
           <button
+            type="button"
             key={page}
             onClick={() => onPageChange(page)}
-            className={`w-10 h-10 rounded-full font-outfit transition-colors ${
+            className={`w-10 h-10 rounded-full font-outfit text-sm font-bold transition-all cursor-pointer ${
               page === currentPage
-                ? "bg-white text-black"
-                : "bg-white/10 text-white hover:bg-white/20"
+                ? "bg-primary text-white shadow-[0_8px_20px_var(--primary-glow)]"
+                : "liquid-glass text-secondary-text hover:text-primary-text"
             }`}
           >
             {page}
@@ -46,19 +43,13 @@ export function Pagination({
       </div>
 
       <button
+        type="button"
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg text-white disabled:opacity-30 hover:bg-white/5 transition-colors cursor-pointer"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full liquid-glass text-primary-text disabled:opacity-30 hover:border-primary/50 transition-colors cursor-pointer"
         aria-label="Next page"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M9 18l6-6-6-6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
+        <FiChevronRight size={18} aria-hidden="true" />
       </button>
     </div>
   );

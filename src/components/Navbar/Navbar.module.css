@@ -1,11 +1,6 @@
-
-.navBackground {
-  background-color: var(--background);
-}
-
 .navLink {
   position: relative;
-  padding-bottom: 2px; /* space for underline */
+  padding-bottom: 2px;
 }
 
 .navLink::after {
@@ -15,14 +10,10 @@
   bottom: 0;
   height: 2px;
   width: 100%;
-  background: var(--color-primary-text);
+  background: var(--primary);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 260ms ease;
-}
-
-.navLinkPrimary::after {
-  background: var(--primary-color);
+  transition: transform 240ms ease;
 }
 
 .navLink:hover::after,
@@ -30,7 +21,6 @@
   transform: scaleX(1);
 }
 
-/* Optional: reduce motion */
 @media (prefers-reduced-motion: reduce) {
   .navLink::after {
     transition: none;

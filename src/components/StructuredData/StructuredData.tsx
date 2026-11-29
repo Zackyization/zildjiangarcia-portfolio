@@ -3,7 +3,9 @@ interface PersonStructuredDataProps {
   schema?: Record<string, unknown>;
 }
 
-export function PersonStructuredData({ schema }: PersonStructuredDataProps = {}) {
+export function PersonStructuredData({
+  schema,
+}: PersonStructuredDataProps = {}) {
   const defaultSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -11,11 +13,11 @@ export function PersonStructuredData({ schema }: PersonStructuredDataProps = {})
     alternateName: "Zee Jay",
     url: "https://zildjiangarcia.dev",
     image: "https://zildjiangarcia.dev/og-image.webp",
-    jobTitle: "Frontend Developer",
-    // worksFor: {
-    //   "@type": "EducationalOrganization",
-    //   name: "Nanyang Technological University",
-    // },
+    jobTitle: "Product Engineer & UI/UX Designer",
+    worksFor: {
+      "@type": "Organization",
+      name: "Google",
+    },
     alumniOf: {
       "@type": "EducationalOrganization",
       name: "Nanyang Technological University",
