@@ -101,7 +101,7 @@ export function Footer() {
                   href="/play"
                   className="text-secondary-text hover:text-primary transition-colors"
                 >
-                  Multiver Game
+                  Multiver Snake
                 </Link>
               </li>
             </ul>

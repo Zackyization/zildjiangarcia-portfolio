@@ -4,16 +4,16 @@ import { MultiverGame } from "@/components/game/MultiverGame";
 import { generatePageMetadata } from "@/lib/metadata";
 
 export const metadata = generatePageMetadata({
-  title: "Multiver & the Hippodogs",
+  title: "Multiver Snake",
   description:
-    "Play Multiver and the Hippodogs, a quirky mini-game on Zildjian Garcia's portfolio.",
+    "Play Multiver Snake and climb the global nickname leaderboard on Zildjian Garcia's portfolio.",
   path: "/play",
-  keywords: ["Interactive Game", "Multiver", "Hippodogs", "Portfolio Game"],
+  keywords: ["Snake Game", "Leaderboard", "Multiver", "Portfolio Game"],
 });
 
 export default function PlayPage() {
   return (
-    <div className="relative z-10 min-h-screen px-4 sm:px-6 py-12 max-w-5xl mx-auto">
+    <div className="relative z-10 min-h-screen px-4 sm:px-6 py-12 max-w-6xl mx-auto">
       <Link
         href="/"
         data-cursor="Back"
@@ -28,11 +28,11 @@ export default function PlayPage() {
           Mini Arcade
         </p>
         <h1 className="mt-2 font-outfit text-4xl sm:text-5xl font-bold text-primary-text tracking-tight">
-          Multiver &amp; the Hippodogs
+          Multiver Snake
         </h1>
         <p className="mt-3 text-base sm:text-lg text-secondary-text leading-relaxed">
-          Meet Multiver and the hippodogs. Help them catch clean UI pills and
-          dodge Scope Creep across the glass arena.
+          Steer Multiver across the glass grid, stack hippodog snacks and Clean
+          UI pills, then drop your nickname on the leaderboard.
         </p>
       </div>
 

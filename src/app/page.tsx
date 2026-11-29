@@ -216,12 +216,12 @@ export default function Home() {
                 Quick Break
               </p>
               <h2 className="font-outfit text-2xl sm:text-4xl font-bold text-primary-text">
-                Play Multiver &amp; the Hippodogs
+                Play Multiver Snake
               </h2>
               <p className="text-base text-secondary-text max-w-xl leading-relaxed">
-                Got 30 seconds? Help Multiver catch falling hippodogs and clean
-                UI pills while dodging Scope Creep, Em Dashes, and messy
-                modals.
+                Got 30 seconds? Steer Multiver across the glass grid, stack
+                hippodog snacks and Clean UI pills, and see if you can crack the
+                top 10 leaderboard.
               </p>
               <div className="pt-2">
                 <MagneticButton>
@@ -231,7 +231,7 @@ export default function Home() {
                     className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-outfit text-sm font-bold text-white shadow-[0_10px_28px_var(--primary-glow)] transition-transform hover:scale-105"
                   >
                     <FiPlay size={16} aria-hidden="true" />
-                    <span>Launch Mini-Game</span>
+                    <span>Play Snake</span>
                   </Link>
                 </MagneticButton>
               </div>

@@ -53,7 +53,7 @@ export default function NotFound() {
               data-cursor="Play"
               className="inline-flex items-center rounded-full liquid-glass px-6 py-2.5 text-xs font-outfit font-bold uppercase tracking-wider text-primary-text hover:border-primary/50"
             >
-              Play Hippodog Game
+              Play Multiver Snake
             </Link>
           </MagneticButton>
         </div>
