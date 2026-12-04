@@ -155,7 +155,7 @@ export default function Home() {
 
             <div className="space-y-4 text-base text-[var(--ink-secondary)] max-w-[62ch]">
               <p>
-                Ok so when I build something, I mostly just want it to feel
+                When I build something, I want it to feel
                 obvious to the person using it.
               </p>
               <p>
@@ -169,7 +169,7 @@ export default function Home() {
               <div className="flex flex-wrap justify-between gap-2 py-3.5">
                 <dt className="text-[var(--ink-muted)]">Current role</dt>
                 <dd className="font-medium text-[var(--ink-primary)]">
-                  Product Engineer and UI/UX Designer at Google
+                  Professional Cloud Architect Trainee @ Google
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 py-3.5">
@@ -181,7 +181,7 @@ export default function Home() {
               <div className="flex flex-wrap justify-between gap-2 py-3.5">
                 <dt className="text-[var(--ink-muted)]">Core toolkit</dt>
                 <dd className="font-medium text-[var(--ink-primary)]">
-                  Figma, TypeScript, React, Next.js, Three.js, Illustrator
+                  Figma, TypeScript, React, Next.js, Three.js, Inkscape
                 </dd>
               </div>
             </dl>
@@ -201,6 +201,7 @@ export default function Home() {
               Grab hippodog snacks and Clean UI pills, then throw your nickname
               up on the top 10 leaderboard.
             </p>
+            {/* TODO: Rebrand multiver and find a way to rephrase the snake portion accordingly */}
             <div className="pt-2">
               <Link
                 href="/play"

@@ -92,11 +92,6 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-
-        <div className="mt-12 pt-6 border-t border-[var(--hairline)] flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-[var(--ink-muted)]">
-          <span>Made by Zildjian Garcia</span>
-          <span>Singapore</span>
-        </div>
       </div>
     </footer>
   );

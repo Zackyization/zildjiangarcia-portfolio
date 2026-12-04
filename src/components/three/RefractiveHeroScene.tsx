@@ -20,14 +20,14 @@ function StaticArchitecturalFallback() {
         <polygon
           points="160,24 278,92 278,228 160,296 42,228 42,92"
           fill="none"
-          stroke="var(--hairline-strong)"
+          stroke="var(--ink-muted)"
           strokeWidth="1.5"
         />
         <polygon
           points="160,58 248,110 248,210 160,262 72,210 72,110"
-          fill="none"
+          fill="var(--accent-soft)"
           stroke="var(--accent)"
-          strokeWidth="1.5"
+          strokeWidth="1.75"
         />
         <line
           x1="160"
@@ -65,10 +65,12 @@ export function RefractiveHeroScene({
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef(theme);
+  const renderOnceRef = useRef<(() => void) | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   useEffect(() => {
     themeRef.current = theme;
+    renderOnceRef.current?.();
   }, [theme]);
 
   useEffect(() => {
@@ -78,10 +80,6 @@ export function RefractiveHeroScene({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (reducedMotion) {
-      queueMicrotask(() => setFallbackMode(true));
-      return;
-    }
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -219,6 +217,27 @@ export function RefractiveHeroScene({
         .catch(() => {});
     }
 
+    const syncThemeMaterials = () => {
+      const isLight = themeRef.current === "light";
+      shellMat.color.setHex(isLight ? 0xf2f3f5 : 0x262830);
+      shellMat.opacity = isLight ? 0.9 : 0.36;
+      shellEdgeMat.color.setHex(isLight ? 0x0a0a0a : 0xffffff);
+      shellEdgeMat.opacity = isLight ? 0.3 : 0.58;
+      coreSolidMat.color.setHex(isLight ? 0xd90429 : 0xff1e38);
+      coreSolidMat.emissive.setHex(isLight ? 0x5c0010 : 0xb50c22);
+      coreSolidMat.emissiveIntensity = isLight ? 0.9 : 1.35;
+      coreEdgeMat.color.setHex(isLight ? 0x0a0a0a : 0xff5268);
+      ringMat.color.setHex(isLight ? 0xc9cdd4 : 0x626773);
+    };
+
+    const renderStaticFrame = () => {
+      syncThemeMaterials();
+      rootGroup.rotation.y = targetRotY + dragOffsetY;
+      rootGroup.rotation.x = targetRotX + dragOffsetX;
+      renderer.render(scene, camera);
+    };
+    renderOnceRef.current = renderStaticFrame;
+
     // Pointer interaction
     let targetRotX = 0.15;
     let targetRotY = 0;
@@ -234,8 +253,10 @@ export function RefractiveHeroScene({
         dragOffsetX += (e.clientY - lastY) * 0.008;
         lastX = e.clientX;
         lastY = e.clientY;
+        if (reducedMotion) renderStaticFrame();
         return;
       }
+      if (reducedMotion) return;
       const rect = container.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
@@ -271,6 +292,7 @@ export function RefractiveHeroScene({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (reducedMotion) renderStaticFrame();
     });
     ro.observe(container);
 
@@ -299,16 +321,7 @@ export function RefractiveHeroScene({
       lastTime = now;
       elapsed += dt;
 
-      const isLight = themeRef.current === "light";
-      shellMat.color.setHex(isLight ? 0xf2f3f5 : 0x262830);
-      shellMat.opacity = isLight ? 0.9 : 0.36;
-      shellEdgeMat.color.setHex(isLight ? 0x0a0a0a : 0xffffff);
-      shellEdgeMat.opacity = isLight ? 0.3 : 0.58;
-      coreSolidMat.color.setHex(isLight ? 0xd90429 : 0xff1e38);
-      coreSolidMat.emissive.setHex(isLight ? 0x5c0010 : 0xb50c22);
-      coreSolidMat.emissiveIntensity = isLight ? 0.9 : 1.35;
-      coreEdgeMat.color.setHex(isLight ? 0x0a0a0a : 0xff5268);
-      ringMat.color.setHex(isLight ? 0xc9cdd4 : 0x626773);
+      syncThemeMaterials();
 
       const desiredY = elapsed * 0.28 + targetRotY + dragOffsetY;
       const desiredX = targetRotX + dragOffsetX;
@@ -324,10 +337,15 @@ export function RefractiveHeroScene({
       renderer.render(scene, camera);
     };
 
-    rafId = window.requestAnimationFrame(animate);
+    if (reducedMotion) {
+      renderStaticFrame();
+    } else {
+      rafId = window.requestAnimationFrame(animate);
+    }
 
     return () => {
       disposed = true;
+      renderOnceRef.current = null;
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
