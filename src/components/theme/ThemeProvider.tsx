@@ -44,6 +44,13 @@ function subscribeTheme(callback: () => void) {
   };
 }
 
+function syncThemeMeta(theme: Theme) {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", theme === "light" ? "#ffffff" : "#0a0a0a");
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
@@ -53,6 +60,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((next: Theme) => {
     document.documentElement.dataset.theme = next;
+    syncThemeMeta(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {

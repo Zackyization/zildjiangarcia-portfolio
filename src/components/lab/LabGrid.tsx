@@ -1,21 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CgFigma } from "react-icons/cg";
 import { FiArrowUpRight, FiX } from "react-icons/fi";
-import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 import type { LabItem, LabTag } from "@/content/lab/lab-items";
 
-const FILTERS: Array<"All" | LabTag> = ["All", "Figma", "Micro-UI", "Concept"];
+const FILTERS: Array<"All" | LabTag> = ["All", "System", "Figma", "Concept"];
+
+function normalizeTag(raw: string | null): "All" | LabTag {
+  if (raw === "System" || raw === "Figma" || raw === "Concept") return raw;
+  return "All";
+}
 
 interface LabGridProps {
   items: LabItem[];
 }
 
 export function LabGrid({ items }: LabGridProps) {
-  const [activeFilter, setActiveFilter] = useState<"All" | LabTag>("All");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeFilter = normalizeTag(searchParams.get("tag"));
+
   const [selected, setSelected] = useState<LabItem | null>(null);
+
+  const setFilter = useCallback(
+    (nextTag: "All" | LabTag) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (nextTag === "All") {
+        params.delete("tag");
+      } else {
+        params.set("tag", nextTag);
+      }
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams],
+  );
 
   const visibleItems =
     activeFilter === "All"
@@ -33,30 +58,39 @@ export function LabGrid({ items }: LabGridProps) {
 
   return (
     <>
-      {/* Filter pills */}
-      <div className="mb-8 flex flex-wrap items-center justify-center gap-2.5">
-        {FILTERS.map((filter) => {
-          const isActive = activeFilter === filter;
-          return (
-            <button
-              type="button"
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              data-cursor="Filter"
-              className={`rounded-full px-4 py-2 font-outfit text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                isActive
-                  ? "bg-primary text-white shadow-[0_8px_24px_var(--primary-glow)]"
-                  : "liquid-glass text-secondary-text hover:border-primary/40 hover:text-primary-text"
-              }`}
-            >
-              {filter}
-            </button>
-          );
-        })}
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-t border-b border-[var(--hairline)] py-4">
+        <div
+          role="tablist"
+          aria-label="Filter UI Lab experiments"
+          className="inline-flex flex-wrap border border-[var(--hairline)] divide-x divide-[var(--hairline)]"
+        >
+          {FILTERS.map((filter) => {
+            const isActive = activeFilter === filter;
+            return (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                key={filter}
+                onClick={() => setFilter(filter)}
+                className={`px-4 py-2 text-sm font-medium transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer ${
+                  isActive
+                    ? "bg-[var(--ink-primary)] text-[var(--bg-base)]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {filter}
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-sm text-[var(--ink-muted)] tabular-nums">
+          {visibleItems.length} {visibleItems.length === 1 ? "study" : "studies"}
+        </span>
       </div>
 
-      {/* Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+      {/* Modular Editorial Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-x-8 gap-y-12">
         {visibleItems.map((item, idx) => {
           const spanClass =
             item.aspect === "wide" || idx % 3 === 0
@@ -64,40 +98,37 @@ export function LabGrid({ items }: LabGridProps) {
               : "md:col-span-2";
           return (
             <div key={item.id} className={spanClass}>
-              <LiquidGlassCard className="h-full p-4 sm:p-5">
-                <button
-                  type="button"
-                  onClick={() => setSelected(item)}
-                  data-cursor="Inspect"
-                  className="flex h-full w-full flex-col text-left cursor-pointer"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-black/20">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover/glass:scale-105"
-                    />
-                    <span className="absolute left-3 top-3 rounded-full liquid-glass-strong px-3 py-1 font-outfit text-[11px] font-bold uppercase tracking-wider text-primary">
-                      {item.tag}
-                    </span>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setSelected(item)}
+                className="group flex h-full w-full flex-col border-t border-[var(--hairline)] pt-4 text-left transition-[border-color] duration-150 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden border border-[var(--hairline)] bg-[var(--bg-surface)]">
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                  />
+                </div>
 
-                  <div className="mt-4 flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-outfit text-lg sm:text-xl font-bold text-primary-text group-hover/glass:text-primary transition-colors">
-                        {item.title}
-                      </h2>
-                      <p className="mt-1 text-sm text-secondary-text line-clamp-2">
-                        {item.frictionRemoved}
-                      </p>
-                    </div>
-                    <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--glass-border)] text-secondary-text group-hover/glass:border-primary/60 group-hover/glass:text-primary transition-colors">
-                      <FiArrowUpRight size={15} aria-hidden="true" />
-                    </span>
+                <div className="mt-4 flex w-full items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <h2 className="font-[var(--font-display)] text-base font-bold text-[var(--ink-primary)] transition-[color] duration-150 group-hover:text-[var(--accent)]">
+                      {item.title}
+                    </h2>
+                    <p className="text-sm text-[var(--ink-secondary)]">
+                      {item.frictionRemoved}
+                    </p>
+                    <p className="text-sm text-[var(--ink-muted)] tabular-nums">
+                      {item.tag} · {item.year}
+                    </p>
                   </div>
-                </button>
-              </LiquidGlassCard>
+                  <span className="mt-0.5 inline-flex shrink-0 text-[var(--ink-muted)] transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]">
+                    <FiArrowUpRight size={18} aria-hidden="true" />
+                  </span>
+                </div>
+              </button>
             </div>
           );
         })}
@@ -110,23 +141,18 @@ export function LabGrid({ items }: LabGridProps) {
           aria-modal="true"
           aria-label={selected.title}
           onClick={() => setSelected(null)}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[90] flex items-center justify-center overscroll-contain bg-black/80 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl overflow-hidden rounded-3xl liquid-glass-strong p-5 sm:p-7"
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto overscroll-contain border border-[var(--hairline-strong)] bg-[var(--bg-base)] p-6 sm:p-8"
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--hairline)] pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-primary/15 px-3 py-1 font-outfit text-[11px] font-bold uppercase tracking-wider text-primary border border-primary/30">
-                    {selected.tag}
-                  </span>
-                  <span className="font-outfit text-xs text-muted-text">
-                    {selected.year}
-                  </span>
-                </div>
-                <h3 className="mt-2 font-outfit text-2xl font-bold text-primary-text">
+                <p className="text-sm text-[var(--ink-muted)] tabular-nums">
+                  {selected.tag} · {selected.year}
+                </p>
+                <h3 className="mt-1 font-[var(--font-display)] text-[28px] font-bold leading-tight text-[var(--ink-primary)]">
                   {selected.title}
                 </h3>
               </div>
@@ -134,13 +160,13 @@ export function LabGrid({ items }: LabGridProps) {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close inspector"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--glass-border)] text-primary-text hover:border-primary/60 hover:text-primary cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center border border-[var(--hairline)] text-[var(--ink-primary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
               >
                 <FiX size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-black/30">
+            <div className="relative mt-6 aspect-video w-full overflow-hidden border border-[var(--hairline)] bg-[var(--bg-surface)]">
               <Image
                 src={selected.image}
                 alt={selected.title}
@@ -149,31 +175,30 @@ export function LabGrid({ items }: LabGridProps) {
               />
             </div>
 
-            <div className="mt-5 space-y-3">
-              <p className="text-base leading-relaxed text-secondary-text">
+            <div className="mt-6 space-y-4">
+              <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
                 {selected.note}
               </p>
-              <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3">
-                <p className="font-outfit text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-                  Friction Removed
+              <div className="border-t border-b border-[var(--hairline)] py-4">
+                <p className="text-sm font-semibold text-[var(--accent)]">
+                  Friction removed
                 </p>
-                <p className="mt-1 text-sm text-primary-text">
+                <p className="mt-1 text-base text-[var(--ink-primary)]">
                   {selected.frictionRemoved}
                 </p>
               </div>
             </div>
 
             {selected.figmaUrl && (
-              <div className="mt-5 flex justify-end">
+              <div className="mt-6 flex justify-end">
                 <a
                   href={selected.figmaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-cursor="Figma"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-white shadow-[0_8px_24px_var(--primary-glow)] transition-transform hover:scale-105"
+                  className="inline-flex items-center gap-2 bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-base)] transition-[background-color,color] duration-150 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <CgFigma size={16} aria-hidden="true" />
-                  <span>Open Figma File</span>
+                  <span>Open Figma file</span>
                 </a>
               </div>
             )}

@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import { FiExternalLink, FiMove } from "react-icons/fi";
 import { CgFigma } from "react-icons/cg";
-import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 
 interface BeforeAfterSliderProps {
   beforeSrc: string;
@@ -24,61 +23,53 @@ export function BeforeAfterSlider({
   const [position, setPosition] = useState(50);
 
   return (
-    <div className="my-8">
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl liquid-glass p-1.5 select-none">
-        <div className="relative h-full w-full overflow-hidden rounded-xl">
+    <div className="not-prose my-10">
+      <div className="relative aspect-video w-full overflow-hidden border border-[var(--hairline)] bg-[var(--bg-surface)] select-none">
+        <Image
+          src={afterSrc}
+          alt={`${alt} after`}
+          fill
+          className="object-cover"
+        />
+
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+        >
           <Image
-            src={afterSrc}
-            alt={`${alt} after`}
+            src={beforeSrc}
+            alt={`${alt} before`}
             fill
             className="object-cover"
           />
-
-          <div
-            className="absolute inset-0 overflow-hidden"
-            style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-          >
-            <Image
-              src={beforeSrc}
-              alt={`${alt} before`}
-              fill
-              className="object-cover"
-            />
-          </div>
-
-          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 font-outfit text-xs font-bold text-white backdrop-blur-md">
-            {beforeLabel}
-          </span>
-          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-primary/90 px-3 py-1 font-outfit text-xs font-bold text-white backdrop-blur-md">
-            {afterLabel}
-          </span>
-
-          {/* Divider line + handle */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary shadow-[0_0_14px_var(--primary-glow)]"
-            style={{ left: `${position}%` }}
-          >
-            <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white shadow-lg">
-              <FiMove size={15} />
-            </div>
-          </div>
-
-          <input
-            type="range"
-            min={5}
-            max={95}
-            value={position}
-            onChange={(e) => setPosition(Number(e.target.value))}
-            data-cursor="Drag"
-            aria-label={`Compare ${beforeLabel} and ${afterLabel}`}
-            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-          />
         </div>
+
+        {/* Divider line + handle */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 w-0.5 bg-[var(--accent)]"
+          style={{ left: `${position}%` }}
+        >
+          <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-[var(--accent)] text-white">
+            <FiMove size={15} />
+          </div>
+        </div>
+
+        <input
+          type="range"
+          min={5}
+          max={95}
+          value={position}
+          onChange={(e) => setPosition(Number(e.target.value))}
+          aria-label={`Compare ${beforeLabel} and ${afterLabel}`}
+          className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+        />
       </div>
-      <p className="mt-2 text-center font-outfit text-xs text-muted-text">
-        Drag the slider to compare {beforeLabel} and {afterLabel}
-      </p>
+      <div className="mt-2 flex items-center justify-between text-sm text-[var(--ink-muted)]">
+        <span>{beforeLabel}</span>
+        <span>Drag slider to compare</span>
+        <span>{afterLabel}</span>
+      </div>
     </div>
   );
 }
@@ -93,26 +84,25 @@ export function FigmaEmbed({ url, title = "Figma Prototype" }: FigmaEmbedProps) 
   const embedSrc = `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}`;
 
   return (
-    <LiquidGlassCard className="my-8 p-4 sm:p-5" interactive={false}>
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--glass-border)]">
-        <div className="inline-flex items-center gap-2 font-outfit text-sm font-bold text-primary-text">
-          <CgFigma size={18} className="text-primary" aria-hidden="true" />
+    <div className="not-prose my-10 border border-[var(--hairline)] bg-[var(--bg-surface)] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--hairline)]">
+        <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
+          <CgFigma size={18} className="text-[var(--accent)]" aria-hidden="true" />
           <span>{title}</span>
         </div>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          data-cursor="Figma"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] px-3 py-1 font-outfit text-xs font-semibold text-secondary-text transition-colors hover:border-primary/50 hover:text-primary"
+          className="inline-flex items-center gap-1.5 border border-[var(--hairline)] px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <span>Open in Figma</span>
-          <FiExternalLink size={12} aria-hidden="true" />
+          <FiExternalLink size={13} aria-hidden="true" />
         </a>
       </div>
 
       {loaded ? (
-        <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-black/30">
+        <div className="mt-4 aspect-video w-full overflow-hidden border border-[var(--hairline)] bg-[var(--bg-base)]">
           <iframe
             title={title}
             src={embedSrc}
@@ -121,21 +111,21 @@ export function FigmaEmbed({ url, title = "Figma Prototype" }: FigmaEmbedProps) 
           />
         </div>
       ) : (
-        <div className="mt-4 flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--glass-border-strong)] bg-black/15 p-6 text-center">
-          <p className="font-outfit text-sm text-secondary-text max-w-md">
-            Load the interactive Figma canvas right here, or jump straight to the file.
+        <div className="mt-4 flex aspect-video w-full flex-col items-center justify-center gap-4 border border-dashed border-[var(--hairline-strong)] bg-[var(--bg-base)] p-6 text-center">
+          <p className="text-sm text-[var(--ink-secondary)] max-w-md">
+            Load the interactive Figma canvas right here, or open the file
+            directly.
           </p>
           <button
             type="button"
             onClick={() => setLoaded(true)}
-            data-cursor="Load"
-            className="rounded-full bg-primary px-5 py-2 font-outfit text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 cursor-pointer"
+            className="bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-base)] transition-[background-color,color] duration-150 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
           >
-            Load Interactive Canvas
+            Load interactive canvas
           </button>
         </div>
       )}
-    </LiquidGlassCard>
+    </div>
   );
 }
 
@@ -147,24 +137,26 @@ interface UxCalloutProps {
 
 export function UxCallout({ friction, fix, result }: UxCalloutProps) {
   const items = [
-    { label: "The Friction", text: friction, accent: "text-primary" },
-    { label: "The Fix", text: fix, accent: "text-primary-text" },
-    { label: "What Changed", text: result, accent: "text-primary-text" },
+    { label: "The friction", text: friction, accent: true },
+    { label: "The fix", text: fix, accent: false },
+    { label: "What changed", text: result, accent: false },
   ];
 
   return (
-    <div className="not-prose my-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="not-prose my-10 grid grid-cols-1 md:grid-cols-3 border-t border-b border-[var(--hairline)] divide-y md:divide-y-0 md:divide-x divide-[var(--hairline)]">
       {items.map((item) => (
-        <LiquidGlassCard key={item.label} className="p-5">
+        <div key={item.label} className="py-5 md:px-5 first:md:pl-0 last:md:pr-0">
           <p
-            className={`font-outfit text-xs font-bold uppercase tracking-[0.18em] ${item.accent}`}
+            className={`text-sm font-semibold ${
+              item.accent ? "text-[var(--accent)]" : "text-[var(--ink-primary)]"
+            }`}
           >
             {item.label}
           </p>
-          <p className="mt-2.5 text-sm leading-relaxed text-secondary-text">
+          <p className="mt-2 text-base leading-relaxed text-[var(--ink-secondary)]">
             {item.text}
           </p>
-        </LiquidGlassCard>
+        </div>
       ))}
     </div>
   );

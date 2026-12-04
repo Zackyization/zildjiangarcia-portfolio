@@ -16,7 +16,6 @@ import {
   FiSend,
 } from "react-icons/fi";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 import type { LeaderboardEntry } from "@/lib/leaderboard";
 
 type GameStatus = "idle" | "playing" | "paused" | "gameover";
@@ -140,24 +139,28 @@ export function MultiverGame() {
     flashTimer: 0,
   });
 
-  const fetchLeaderboard = useCallback(async () => {
-    try {
-      const res = await fetch("/api/leaderboard", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as { entries?: LeaderboardEntry[] };
-      if (Array.isArray(data.entries)) {
-        setLeaderboard(data.entries);
-      }
-    } catch {
-      // Non-fatal if offline
-    } finally {
-      setBoardLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchLeaderboard();
-  }, [fetchLeaderboard]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/leaderboard", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { entries?: LeaderboardEntry[] };
+        if (!cancelled && Array.isArray(data.entries)) {
+          setLeaderboard(data.entries);
+        }
+      } catch {
+        // Non-fatal if offline
+      } finally {
+        if (!cancelled) {
+          setBoardLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const persistNickname = (value: string) => {
     setNickname(value);
@@ -265,18 +268,16 @@ export function MultiverGame() {
     let rafId = 0;
 
     const isDark = theme === "dark";
-    const bgFill = isDark ? "#07080c" : "#f3f4f7";
+    const bgFill = isDark ? "#0a0a0a" : "#ffffff";
     const gridStroke = isDark
-      ? "rgba(255,255,255,0.045)"
-      : "rgba(9,9,11,0.055)";
-    const textMain = isDark ? "#f5f5f7" : "#09090b";
-    const primary = isDark ? "#ff1e38" : "#e5092b";
-    const glassFill = isDark
-      ? "rgba(255,255,255,0.12)"
-      : "rgba(255,255,255,0.88)";
-    const segmentBorder = isDark
-      ? "rgba(255,255,255,0.22)"
-      : "rgba(9,9,11,0.18)";
+      ? "rgba(255,255,255,0.05)"
+      : "rgba(10,10,10,0.06)";
+    const textMain = isDark ? "#ffffff" : "#0a0a0a";
+    const primary = isDark ? "#ff1e38" : "#d90429";
+    const segFill = isDark
+      ? "rgba(255,255,255,0.14)"
+      : "rgba(10,10,10,0.08)";
+    const segmentBorder = isDark ? "#34373e" : "#c9cdd4";
 
     const stepGame = (now: number) => {
       const g = gameRef.current;
@@ -306,7 +307,6 @@ export function MultiverGame() {
       );
       const willGrow = ateFood || ateBonus;
 
-      // Tail moves out of the way unless growing
       const bodyToCheck = willGrow ? g.snake : g.snake.slice(0, -1);
       const hitSelf = bodyToCheck.some(
         (seg) => seg.x === nextHead.x && seg.y === nextHead.y,
@@ -361,26 +361,24 @@ export function MultiverGame() {
     const drawHippodogFood = (gx: number, gy: number, pulse: number) => {
       const cx = gx * CELL + CELL / 2;
       const cy = gy * CELL + CELL / 2;
-      const r = (CELL * 0.34) * (1 + Math.sin(pulse * 5) * 0.06);
+      const r = CELL * 0.34 * (1 + Math.sin(pulse * 5) * 0.05);
 
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.fillStyle = glassFill;
-      ctx.strokeStyle = isDark ? "#ffffff" : "#111318";
-      ctx.lineWidth = 1.8;
+      ctx.fillStyle = segFill;
+      ctx.strokeStyle = textMain;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.ellipse(0, 1.5, r, r * 0.78, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Ears
       ctx.fillStyle = primary;
       ctx.beginPath();
-      ctx.arc(-r * 0.55, -r * 0.65, 3.2, 0, Math.PI * 2);
-      ctx.arc(r * 0.55, -r * 0.65, 3.2, 0, Math.PI * 2);
+      ctx.arc(-r * 0.55, -r * 0.65, 3, 0, Math.PI * 2);
+      ctx.arc(r * 0.55, -r * 0.65, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      // Eyes & snout
       ctx.fillStyle = textMain;
       ctx.beginPath();
       ctx.arc(-3.5, -1, 1.6, 0, Math.PI * 2);
@@ -389,7 +387,7 @@ export function MultiverGame() {
 
       ctx.fillStyle = primary;
       ctx.beginPath();
-      ctx.ellipse(0, 3.5, 4, 2.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 3.5, 4, 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     };
@@ -403,7 +401,6 @@ export function MultiverGame() {
       );
 
       ctx.save();
-      // Countdown ring
       ctx.strokeStyle = primary;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -416,14 +413,11 @@ export function MultiverGame() {
       );
       ctx.stroke();
 
-      // Pill badge
       ctx.fillStyle = primary;
-      ctx.beginPath();
-      ctx.roundRect(cx - 12, cy - 8, 24, 16, 8);
-      ctx.fill();
+      ctx.fillRect(cx - 12, cy - 8, 24, 16);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 8.5px sans-serif";
+      ctx.font = "700 9px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("+30", cx, cy + 0.5);
@@ -440,14 +434,11 @@ export function MultiverGame() {
       ctx.translate(cx, cy);
 
       ctx.fillStyle = primary;
-      ctx.strokeStyle = isDark ? "#ffffff" : "#09090b";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(-size / 2, -size / 2, size, size, 9);
-      ctx.fill();
-      ctx.stroke();
+      ctx.strokeStyle = textMain;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-size / 2, -size / 2, size, size);
+      ctx.strokeRect(-size / 2, -size / 2, size, size);
 
-      // Directional eyes
       const eyeOffset = 4.5;
       const d = DIR_DELTA[dir];
       const ex1 = d.x * 4 - d.y * eyeOffset;
@@ -457,11 +448,11 @@ export function MultiverGame() {
 
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(ex1, ey1, 3.2, 0, Math.PI * 2);
-      ctx.arc(ex2, ey2, 3.2, 0, Math.PI * 2);
+      ctx.arc(ex1, ey1, 3.1, 0, Math.PI * 2);
+      ctx.arc(ex2, ey2, 3.1, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#050507";
+      ctx.fillStyle = "#0a0a0a";
       ctx.beginPath();
       ctx.arc(ex1 + d.x * 1.1, ey1 + d.y * 1.1, 1.5, 0, Math.PI * 2);
       ctx.arc(ex2 + d.x * 1.1, ey2 + d.y * 1.1, 1.5, 0, Math.PI * 2);
@@ -473,7 +464,6 @@ export function MultiverGame() {
       const g = gameRef.current;
 
       if (statusRef.current === "playing") {
-        // Gentle speed ramp from 135ms down to 72ms
         const tickMs = Math.max(72, 135 - Math.floor(g.score / 25) * 3);
         if (now - g.lastTick >= tickMs) {
           g.lastTick = now;
@@ -485,11 +475,9 @@ export function MultiverGame() {
         g.flashTimer = Math.max(0, g.flashTimer - 0.016);
       }
 
-      // Draw Arena Background
       ctx.fillStyle = bgFill;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-      // Subtle Grid
       ctx.strokeStyle = gridStroke;
       ctx.lineWidth = 1;
       for (let c = 0; c <= COLS; c++) {
@@ -510,13 +498,11 @@ export function MultiverGame() {
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
       }
 
-      // Food & Bonus Pill
       drawHippodogFood(g.food.x, g.food.y, now / 1000);
       if (g.bonus) {
         drawBonusPill(g.bonus, now);
       }
 
-      // Snake Body (tail to neck)
       for (let i = g.snake.length - 1; i >= 1; i--) {
         const seg = g.snake[i];
         const ratio = 1 - i / (g.snake.length + 2);
@@ -528,18 +514,15 @@ export function MultiverGame() {
         ctx.fillStyle =
           i % 2 === 0
             ? isDark
-              ? `rgba(255, 30, 56, ${0.25 + ratio * 0.35})`
-              : `rgba(229, 9, 43, ${0.18 + ratio * 0.3})`
-            : glassFill;
+              ? `rgba(255, 30, 56, ${0.28 + ratio * 0.36})`
+              : `rgba(217, 4, 41, ${0.18 + ratio * 0.28})`
+            : segFill;
         ctx.strokeStyle = segmentBorder;
         ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, size, size, 8);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillRect(sx, sy, size, size);
+        ctx.strokeRect(sx, sy, size, size);
       }
 
-      // Snake Head
       drawMultiverHead(g.snake[0], g.dir);
 
       rafId = window.requestAnimationFrame(frame);
@@ -578,7 +561,7 @@ export function MultiverGame() {
     if (trimmed.length < 2) {
       setSubmitFeedback({
         type: "error",
-        text: "Type a nickname (at least 2 characters) first.",
+        text: "Type a nickname with at least 2 characters before saving.",
       });
       return;
     }
@@ -604,7 +587,7 @@ export function MultiverGame() {
       if (!res.ok) {
         setSubmitFeedback({
           type: "error",
-          text: data.error || "Could not submit your score.",
+          text: data.error || "Could not submit your score. Try again.",
         });
         return;
       }
@@ -621,7 +604,7 @@ export function MultiverGame() {
     } catch {
       setSubmitFeedback({
         type: "error",
-        text: "Network hiccup while saving your score.",
+        text: "Network hiccup while saving. Hit Submit again.",
       });
     } finally {
       setSubmitting(false);
@@ -629,368 +612,352 @@ export function MultiverGame() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       {/* Left: Snake Arena */}
-      <div className="lg:col-span-8">
-        <LiquidGlassCard className="p-4 sm:p-6" interactive={false}>
-          {/* HUD */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 py-2">
-                <p className="font-outfit text-[10px] font-bold uppercase tracking-[0.18em] text-muted-text">
-                  Score
-                </p>
-                <p
-                  data-testid="snake-score"
-                  className="font-outfit text-xl font-bold text-primary-text"
-                >
-                  {score}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 py-2">
-                <p className="font-outfit text-[10px] font-bold uppercase tracking-[0.18em] text-muted-text">
-                  Length
-                </p>
-                <p className="font-outfit text-xl font-bold text-primary">
-                  {snakeLength}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 py-2">
-                <p className="font-outfit text-[10px] font-bold uppercase tracking-[0.18em] text-muted-text">
-                  Best
-                </p>
-                <p className="font-outfit text-xl font-bold text-primary-text">
-                  {bestScore}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {(status === "playing" || status === "paused") && (
-                <button
-                  type="button"
-                  onClick={togglePause}
-                  data-cursor={status === "paused" ? "Resume" : "Pause"}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] px-3.5 py-1.5 font-outfit text-xs font-bold text-primary-text hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
-                >
-                  {status === "paused" ? (
-                    <>
-                      <FiPlay size={13} aria-hidden="true" />
-                      <span>Resume</span>
-                    </>
-                  ) : (
-                    <>
-                      <FiPause size={13} aria-hidden="true" />
-                      <span>Pause</span>
-                    </>
-                  )}
-                </button>
-              )}
-              <Link
-                href="/works"
-                data-cursor="Works"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] px-3.5 py-1.5 font-outfit text-xs font-bold text-secondary-text hover:border-primary/50 hover:text-primary transition-colors"
+      <div className="lg:col-span-8 border border-[var(--hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        {/* HUD */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4">
+          <div className="flex items-center gap-6">
+            <div>
+              <p className="text-sm text-[var(--ink-muted)]">Score</p>
+              <p
+                data-testid="snake-score"
+                className="font-[var(--font-display)] text-[28px] font-bold leading-none tabular-nums text-[var(--ink-primary)]"
               >
-                <FiArrowLeft size={13} aria-hidden="true" />
-                <span>Works</span>
-              </Link>
+                {score}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-[var(--ink-muted)]">Length</p>
+              <p className="font-[var(--font-display)] text-[28px] font-bold leading-none tabular-nums text-[var(--accent)]">
+                {snakeLength}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-[var(--ink-muted)]">Best</p>
+              <p className="font-[var(--font-display)] text-[28px] font-bold leading-none tabular-nums text-[var(--ink-primary)]">
+                {bestScore}
+              </p>
             </div>
           </div>
 
-          {/* Nickname Bar (Pre-run or anytime) */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 py-2.5">
-            <label
-              htmlFor="snake-nickname"
-              className="font-outfit text-xs font-bold uppercase tracking-[0.16em] text-secondary-text"
-            >
-              Player Nickname
-            </label>
-            <input
-              id="snake-nickname"
-              type="text"
-              maxLength={16}
-              value={nickname}
-              onChange={(e) => persistNickname(e.target.value)}
-              placeholder="e.g. ZeeJay"
-              className="w-full sm:w-56 rounded-xl border border-[var(--glass-border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 font-outfit text-sm text-primary-text placeholder:text-muted-text focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          {/* Canvas Container */}
-          <div className="relative aspect-[704/512] w-full overflow-hidden rounded-2xl border border-[var(--glass-border)]">
-            <canvas
-              ref={canvasRef}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="block h-full w-full touch-none"
-            />
-
-            {status !== "playing" && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-5 text-center backdrop-blur-md">
-                {status === "idle" && (
+          <div className="flex items-center gap-3">
+            {(status === "playing" || status === "paused") && (
+              <button
+                type="button"
+                onClick={togglePause}
+                className="inline-flex items-center gap-2 border border-[var(--hairline)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+              >
+                {status === "paused" ? (
                   <>
-                    <div className="relative mb-2 sm:mb-3 h-11 sm:h-16 w-32 sm:w-40 shrink-0 overflow-hidden rounded-xl bg-[#f5f5f7] p-1.5 sm:p-2">
-                      <Image
-                        src="/assets/error_hippo_dogs.svg"
-                        alt="Multiver and his fellow hippodogs"
-                        fill
-                        loading="eager"
-                        className="object-contain p-1"
-                      />
-                    </div>
-                    <h2 className="font-outfit text-xl sm:text-3xl font-bold text-white">
-                      Multiver Snake
-                    </h2>
-                    <p className="mt-1 sm:mt-2 max-w-md text-xs sm:text-sm text-white/80">
-                      Steer Multiver with Arrow keys or WASD, eat hippodog
-                      snacks (+10) and timed Clean UI pills (+30), and try not
-                      to crash into the walls or yourself.
-                    </p>
+                    <FiPlay size={14} aria-hidden="true" />
+                    <span>Resume</span>
+                  </>
+                ) : (
+                  <>
+                    <FiPause size={14} aria-hidden="true" />
+                    <span>Pause</span>
+                  </>
+                )}
+              </button>
+            )}
+            <Link
+              href="/works"
+              className="inline-flex items-center gap-1.5 border border-[var(--hairline)] px-4 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <FiArrowLeft size={14} aria-hidden="true" />
+              <span>Works</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Nickname Input */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <label
+            htmlFor="snake-nickname"
+            className="text-sm font-medium text-[var(--ink-secondary)]"
+          >
+            Player nickname
+          </label>
+          <input
+            id="snake-nickname"
+            name="nickname"
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={16}
+            value={nickname}
+            onChange={(e) => persistNickname(e.target.value)}
+            placeholder="e.g. ZeeJay…"
+            className="w-full sm:w-60 border border-[var(--hairline-strong)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          />
+        </div>
+
+        {/* Canvas Arena */}
+        <div className="relative aspect-[704/512] w-full overflow-hidden border border-[var(--hairline)]">
+          <canvas
+            ref={canvasRef}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="block h-full w-full touch-none"
+          />
+
+          {status !== "playing" && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto overscroll-contain bg-black/78 p-4 sm:p-6 text-center">
+              {status === "idle" && (
+                <>
+                  <div className="relative mb-3 h-12 sm:h-16 w-32 sm:w-40 shrink-0 overflow-hidden bg-[#f7f7f8] p-2">
+                    <Image
+                      src="/assets/error_hippo_dogs.svg"
+                      alt="Multiver and his fellow hippodogs"
+                      fill
+                      loading="eager"
+                      className="object-contain p-1"
+                    />
+                  </div>
+                  <h2 className="font-[var(--font-display)] text-2xl sm:text-[28px] font-bold text-white">
+                    Multiver Snake
+                  </h2>
+                  <p className="mt-2 max-w-md text-sm text-white/80">
+                    Steer Multiver with Arrow keys or WASD, eat hippodog snacks
+                    (+10) and timed Clean UI pills (+30), and avoid walls.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={startGame}
+                    className="mt-4 inline-flex shrink-0 items-center gap-2 bg-white px-6 py-2.5 text-sm font-semibold text-black transition-[background-color,color] duration-150 hover:bg-[#ff1e38] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff1e38] cursor-pointer"
+                  >
+                    <FiPlay size={15} aria-hidden="true" />
+                    <span>Start Snake</span>
+                  </button>
+                </>
+              )}
+
+              {status === "paused" && (
+                <>
+                  <h2 className="font-[var(--font-display)] text-[28px] font-bold text-white">
+                    Paused
+                  </h2>
+                  <p className="mt-2 text-sm text-white/80">
+                    Take a breather. Hit Space or Resume when ready.
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={togglePause}
+                      className="inline-flex items-center gap-2 bg-white px-6 py-2.5 text-sm font-semibold text-black transition-[background-color,color] duration-150 hover:bg-[#ff1e38] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff1e38] cursor-pointer"
+                    >
+                      <FiPlay size={14} aria-hidden="true" />
+                      <span>Resume</span>
+                    </button>
                     <button
                       type="button"
                       onClick={startGame}
-                      data-cursor="Play"
-                      className="mt-3 sm:mt-5 inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 sm:px-6 py-2.5 sm:py-3 font-outfit text-xs font-bold uppercase tracking-wider text-white shadow-[0_8px_24px_var(--primary-glow)] transition-transform hover:scale-105 cursor-pointer"
+                      className="inline-flex items-center gap-2 border border-white/30 px-5 py-2.5 text-sm font-medium text-white hover:border-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff1e38] cursor-pointer"
                     >
-                      <FiPlay size={15} aria-hidden="true" />
-                      <span>Start Snake</span>
+                      <FiRotateCcw size={14} aria-hidden="true" />
+                      <span>Restart</span>
                     </button>
-                  </>
-                )}
-
-                {status === "paused" && (
-                  <>
-                    <h2 className="font-outfit text-2xl sm:text-3xl font-bold text-white">
-                      Paused
-                    </h2>
-                    <p className="mt-2 text-sm text-white/80">
-                      Take a breather. Hit Space or Resume when ready.
-                    </p>
-                    <div className="mt-5 flex flex-wrap justify-center gap-3">
-                      <button
-                        type="button"
-                        onClick={togglePause}
-                        className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-white cursor-pointer"
-                      >
-                        <FiPlay size={14} aria-hidden="true" />
-                        <span>Resume</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={startGame}
-                        className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-white cursor-pointer"
-                      >
-                        <FiRotateCcw size={14} aria-hidden="true" />
-                        <span>Restart</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {status === "gameover" && (
-                  <div className="w-full max-w-sm space-y-3">
-                    <p className="font-outfit text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                      Run Ended
-                    </p>
-                    <h2 className="font-outfit text-3xl font-bold text-white">
-                      Score {score}
-                    </h2>
-                    <p className="text-sm text-white/80">{quip}</p>
-
-                    {score > 0 && (
-                      <form
-                        onSubmit={handleScoreSubmit}
-                        className="mt-3 space-y-2.5 rounded-2xl border border-white/15 bg-black/45 p-3.5 text-left"
-                      >
-                        <label
-                          htmlFor="gameover-nickname"
-                          className="block font-outfit text-[11px] font-bold uppercase tracking-wider text-white/75"
-                        >
-                          Save to Global Leaderboard
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            id="gameover-nickname"
-                            type="text"
-                            maxLength={16}
-                            value={nickname}
-                            onChange={(e) => persistNickname(e.target.value)}
-                            placeholder="Your nickname"
-                            className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/60 px-3 py-2 font-outfit text-sm text-white placeholder:text-white/40 focus:border-primary focus:outline-none"
-                          />
-                          <button
-                            type="submit"
-                            disabled={
-                              submitting || submittedRunScore === score
-                            }
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-outfit text-xs font-bold uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer"
-                          >
-                            {submittedRunScore === score ? (
-                              <>
-                                <FiCheck size={14} aria-hidden="true" />
-                                <span>Saved</span>
-                              </>
-                            ) : (
-                              <>
-                                <FiSend size={13} aria-hidden="true" />
-                                <span>{submitting ? "Saving" : "Submit"}</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                        {submitFeedback && (
-                          <p
-                            className={`text-xs font-outfit ${
-                              submitFeedback.type === "error"
-                                ? "text-[#ff6b7d]"
-                                : "text-emerald-300"
-                            }`}
-                          >
-                            {submitFeedback.text}
-                          </p>
-                        )}
-                      </form>
-                    )}
-
-                    <div className="pt-1">
-                      <button
-                        type="button"
-                        onClick={startGame}
-                        data-cursor="Retry"
-                        className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-white shadow-[0_8px_24px_var(--primary-glow)] transition-transform hover:scale-105 cursor-pointer"
-                      >
-                        <FiRotateCcw size={14} aria-hidden="true" />
-                        <span>Play Again</span>
-                      </button>
-                    </div>
                   </div>
-                )}
-              </div>
-            )}
-          </div>
+                </>
+              )}
 
-          {/* Mobile D-Pad */}
-          <div className="mt-4 flex flex-col items-center gap-2 sm:hidden">
+              {status === "gameover" && (
+                <div className="w-full max-w-sm space-y-3">
+                  <h2 className="font-[var(--font-display)] text-[28px] font-bold text-white tabular-nums">
+                    Score {score}
+                  </h2>
+                  <p className="text-sm text-white/80">{quip}</p>
+
+                  {score > 0 && (
+                    <form
+                      onSubmit={handleScoreSubmit}
+                      className="mt-3 space-y-2.5 border border-white/20 bg-black/75 p-4 text-left"
+                    >
+                      <label
+                        htmlFor="gameover-nickname"
+                        className="block text-sm font-medium text-white"
+                      >
+                        Save to global leaderboard
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="gameover-nickname"
+                          name="nickname"
+                          type="text"
+                          autoComplete="off"
+                          spellCheck={false}
+                          maxLength={16}
+                          value={nickname}
+                          onChange={(e) => persistNickname(e.target.value)}
+                          placeholder="Your nickname…"
+                          className="min-w-0 flex-1 border border-white/25 bg-black px-3 py-2 text-sm text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff1e38]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={submitting || submittedRunScore === score}
+                          className="inline-flex shrink-0 items-center gap-1.5 bg-[#ff1e38] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                        >
+                          {submittedRunScore === score ? (
+                            <>
+                              <FiCheck size={14} aria-hidden="true" />
+                              <span>Saved</span>
+                            </>
+                          ) : (
+                            <>
+                              <FiSend size={13} aria-hidden="true" />
+                              <span>{submitting ? "Saving…" : "Submit"}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <p
+                        aria-live="polite"
+                        className={`text-sm ${
+                          submitFeedback?.type === "error"
+                            ? "text-[#ff6b7d]"
+                            : "text-emerald-300"
+                        }`}
+                      >
+                        {submitFeedback?.text ?? ""}
+                      </p>
+                    </form>
+                  )}
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={startGame}
+                      className="inline-flex items-center gap-2 bg-white px-6 py-2.5 text-sm font-semibold text-black transition-[background-color,color] duration-150 hover:bg-[#ff1e38] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff1e38] cursor-pointer"
+                    >
+                      <FiRotateCcw size={14} aria-hidden="true" />
+                      <span>Play again</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Mobile D-Pad */}
+        <div className="mt-4 flex flex-col items-center gap-2 sm:hidden">
+          <button
+            type="button"
+            aria-label="Move up"
+            onClick={() => queueDirection("UP")}
+            className="inline-flex h-12 w-16 touch-manipulation items-center justify-center border border-[var(--hairline)] bg-[var(--bg-base)] text-[var(--ink-primary)] active:bg-[var(--accent)] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <FiArrowUp size={20} aria-hidden="true" />
+          </button>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-label="Move up"
-              onClick={() => queueDirection("UP")}
-              className="inline-flex h-12 w-16 items-center justify-center rounded-xl liquid-glass text-primary-text active:bg-primary active:text-white"
+              aria-label="Move left"
+              onClick={() => queueDirection("LEFT")}
+              className="inline-flex h-12 w-16 touch-manipulation items-center justify-center border border-[var(--hairline)] bg-[var(--bg-base)] text-[var(--ink-primary)] active:bg-[var(--accent)] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
-              <FiArrowUp size={20} aria-hidden="true" />
+              <FiArrowLeft size={20} aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Move left"
-                onClick={() => queueDirection("LEFT")}
-                className="inline-flex h-12 w-16 items-center justify-center rounded-xl liquid-glass text-primary-text active:bg-primary active:text-white"
-              >
-                <FiArrowLeft size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Move down"
-                onClick={() => queueDirection("DOWN")}
-                className="inline-flex h-12 w-16 items-center justify-center rounded-xl liquid-glass text-primary-text active:bg-primary active:text-white"
-              >
-                <FiArrowDown size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Move right"
-                onClick={() => queueDirection("RIGHT")}
-                className="inline-flex h-12 w-16 items-center justify-center rounded-xl liquid-glass text-primary-text active:bg-primary active:text-white"
-              >
-                <FiArrowRight size={20} aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              type="button"
+              aria-label="Move down"
+              onClick={() => queueDirection("DOWN")}
+              className="inline-flex h-12 w-16 touch-manipulation items-center justify-center border border-[var(--hairline)] bg-[var(--bg-base)] text-[var(--ink-primary)] active:bg-[var(--accent)] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <FiArrowDown size={20} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Move right"
+              onClick={() => queueDirection("RIGHT")}
+              className="inline-flex h-12 w-16 touch-manipulation items-center justify-center border border-[var(--hairline)] bg-[var(--bg-base)] text-[var(--ink-primary)] active:bg-[var(--accent)] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <FiArrowRight size={20} aria-hidden="true" />
+            </button>
           </div>
+        </div>
 
-          <p className="mt-3 hidden sm:block text-center font-outfit text-xs text-muted-text">
-            Use Arrow keys or WASD to steer, Space to pause, and Enter to start.
-          </p>
-        </LiquidGlassCard>
+        <p className="mt-4 hidden sm:block text-center text-sm text-[var(--ink-muted)]">
+          Use Arrow keys or WASD to steer, Space to pause, and Enter to start.
+        </p>
       </div>
 
       {/* Right: Top 10 Global Leaderboard */}
-      <div className="lg:col-span-4">
-        <LiquidGlassCard className="p-5 sm:p-6" interactive={false}>
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--glass-border)]">
-            <div className="flex items-center gap-2">
-              <FiAward className="text-primary" size={18} aria-hidden="true" />
-              <h2 className="font-outfit text-lg font-bold text-primary-text">
-                Top 10 Leaderboard
-              </h2>
-            </div>
-            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 font-outfit text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/30">
-              Global
-            </span>
+      <div className="lg:col-span-4 border border-[var(--hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--hairline)]">
+          <div className="flex items-center gap-2">
+            <FiAward
+              className="text-[var(--accent)]"
+              size={18}
+              aria-hidden="true"
+            />
+            <h2 className="font-[var(--font-display)] text-base font-bold text-[var(--ink-primary)]">
+              Top 10 leaderboard
+            </h2>
           </div>
+          <span className="text-sm font-medium text-[var(--accent)]">
+            Global
+          </span>
+        </div>
 
-          {boardLoading ? (
-            <div className="py-8 text-center font-outfit text-sm text-muted-text">
-              Loading scores...
-            </div>
-          ) : leaderboard.length === 0 ? (
-            <div className="py-8 text-center space-y-2">
-              <p className="font-outfit text-sm font-semibold text-primary-text">
-                No scores on the board yet.
-              </p>
-              <p className="text-xs text-muted-text">
-                Finish a run and enter your nickname to claim #1.
-              </p>
-            </div>
-          ) : (
-            <ol className="mt-4 space-y-2">
-              {leaderboard.map((entry, idx) => {
-                const isSelf =
-                  nickname.trim().length > 0 &&
-                  entry.nickname.toLowerCase() ===
-                    nickname.trim().toLowerCase();
-                return (
-                  <li
-                    key={entry.id}
-                    className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
-                      isSelf
-                        ? "border-primary/60 bg-primary/10"
-                        : "border-[var(--glass-border)] bg-[var(--glass-bg)]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-outfit text-xs font-bold ${
-                          idx === 0
-                            ? "bg-primary text-white"
-                            : idx < 3
-                              ? "bg-primary/20 text-primary"
-                              : "bg-[var(--glass-bg)] text-muted-text"
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-outfit text-sm font-bold text-primary-text">
-                          {entry.nickname}
-                        </p>
-                        <p className="font-outfit text-[11px] text-muted-text">
-                          Length {entry.length}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-outfit text-base font-bold text-primary shrink-0">
-                      {entry.score}
+        {boardLoading ? (
+          <div className="py-8 text-center text-sm text-[var(--ink-muted)]">
+            Loading scores…
+          </div>
+        ) : leaderboard.length === 0 ? (
+          <div className="py-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">
+              No scores on the board yet.
+            </p>
+            <p className="text-sm text-[var(--ink-muted)]">
+              Finish a run and enter your nickname to claim #1.
+            </p>
+          </div>
+        ) : (
+          <ol className="mt-4 divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]">
+            {leaderboard.map((entry, idx) => {
+              const isSelf =
+                nickname.trim().length > 0 &&
+                entry.nickname.toLowerCase() === nickname.trim().toLowerCase();
+              return (
+                <li
+                  key={entry.id}
+                  className={`flex items-center justify-between gap-3 px-2 py-3 ${
+                    isSelf ? "bg-[var(--accent-soft)]" : ""
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`inline-flex w-6 shrink-0 font-bold tabular-nums text-sm ${
+                        idx === 0
+                          ? "text-[var(--accent)]"
+                          : "text-[var(--ink-muted)]"
+                      }`}
+                    >
+                      #{idx + 1}
                     </span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                        {entry.nickname}
+                      </p>
+                      <p className="text-sm text-[var(--ink-muted)] tabular-nums">
+                        Length {entry.length}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-base font-bold tabular-nums text-[var(--accent)] shrink-0">
+                    {entry.score}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
-          <p className="mt-4 pt-3 border-t border-[var(--glass-border)] font-outfit text-[11px] text-muted-text leading-relaxed">
-            Each nickname keeps its personal best score on the board.
-          </p>
-        </LiquidGlassCard>
+        <p className="mt-4 text-sm text-[var(--ink-muted)] leading-relaxed">
+          Each nickname keeps its personal best score on the board.
+        </p>
       </div>
     </div>
   );

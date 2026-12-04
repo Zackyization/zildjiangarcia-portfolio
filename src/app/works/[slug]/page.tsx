@@ -5,9 +5,7 @@ import { FaGlobe } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
 import { IoLogoGithub } from "react-icons/io";
 import { Breadcrumb } from "@/components/Breadcrumb/Breadcrumb";
-import { MagneticButton } from "@/components/motion/MagneticButton";
 import { WorkStructuredData } from "@/components/StructuredData/StructuredData";
-import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 import { generatePageMetadata } from "@/lib/metadata";
 import {
   getAllWorkSlugs,
@@ -65,7 +63,7 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
         datePublished={frontmatter.datePublished}
       />
 
-      <article className="relative z-10 min-h-screen px-4 sm:px-6 py-12 max-w-5xl mx-auto">
+      <article className="mx-auto min-h-screen max-w-5xl px-6 sm:px-10 py-14">
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
@@ -76,103 +74,82 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 
         <Link
           href="/works"
-          data-cursor="Back"
-          className="inline-flex items-center gap-2 rounded-full liquid-glass px-4 py-2 font-outfit text-xs font-bold uppercase tracking-wider text-secondary-text transition-colors hover:border-primary/50 hover:text-primary mb-8"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)] transition-[color] duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] mb-8"
         >
-          <FiArrowLeft size={14} aria-hidden="true" />
-          <span>Back to Works</span>
+          <FiArrowLeft size={15} aria-hidden="true" />
+          <span>Back to works</span>
         </Link>
 
-        {/* Hero Header */}
-        <LiquidGlassCard className="p-6 sm:p-10 mb-10" interactive={false}>
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            {frontmatter.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-1 font-outfit text-xs font-semibold text-secondary-text"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+        {/* Swiss Header Block */}
+        <header className="border-t border-b border-[var(--hairline)] py-8 mb-12 space-y-6">
+          <p className="text-sm text-[var(--ink-muted)]">
+            {frontmatter.tags.join(" · ")}
+          </p>
 
-          <h1 className="font-outfit text-3xl sm:text-5xl font-bold text-primary-text tracking-tight">
+          <h1 className="font-[var(--font-display)] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--ink-primary)]">
             {frontmatter.title}
           </h1>
 
-          <p className="mt-4 text-base sm:text-lg text-secondary-text leading-relaxed max-w-3xl">
+          <p className="text-base text-[var(--ink-secondary)] leading-relaxed max-w-[65ch]">
             {frontmatter.summary}
           </p>
 
-          <div className="mt-6 pt-6 border-t border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-6 text-xs font-outfit">
+          <div className="pt-6 border-t border-[var(--hairline)] flex flex-wrap items-center justify-between gap-6">
+            <dl className="flex flex-wrap gap-8 text-sm">
               <div>
-                <p className="uppercase tracking-[0.18em] text-muted-text font-bold">
-                  Role
-                </p>
-                <p className="mt-1 text-sm font-semibold text-primary-text">
+                <dt className="text-[var(--ink-muted)]">Role</dt>
+                <dd className="mt-1 font-medium text-[var(--ink-primary)]">
                   {frontmatter.role}
-                </p>
+                </dd>
               </div>
               <div>
-                <p className="uppercase tracking-[0.18em] text-muted-text font-bold">
-                  Published
-                </p>
-                <p className="mt-1 text-sm font-semibold text-primary-text">
+                <dt className="text-[var(--ink-muted)]">Published</dt>
+                <dd className="mt-1 font-medium text-[var(--ink-primary)] tabular-nums">
                   {frontmatter.datePublished}
-                </p>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-4">
               {frontmatter.links?.website && (
-                <MagneticButton>
-                  <a
-                    href={frontmatter.links.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="Visit"
-                    className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-white shadow-[0_8px_24px_var(--primary-glow)] transition-transform hover:scale-105"
-                  >
-                    <FaGlobe size={15} aria-hidden="true" />
-                    <span>Live Site</span>
-                  </a>
-                </MagneticButton>
+                <a
+                  href={frontmatter.links.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-base)] transition-[background-color,color] duration-150 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <FaGlobe size={15} aria-hidden="true" />
+                  <span>Live site</span>
+                </a>
               )}
               {frontmatter.links?.figma && (
-                <MagneticButton>
-                  <a
-                    href={frontmatter.links.figma}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="Figma"
-                    className="inline-flex items-center gap-2 rounded-full liquid-glass px-5 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-primary-text transition-colors hover:border-primary/60 hover:text-primary"
-                  >
-                    <CgFigma size={16} aria-hidden="true" />
-                    <span>Figma</span>
-                  </a>
-                </MagneticButton>
+                <a
+                  href={frontmatter.links.figma}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border border-[var(--hairline)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <CgFigma size={16} aria-hidden="true" />
+                  <span>Figma</span>
+                </a>
               )}
               {frontmatter.links?.github && (
-                <MagneticButton>
-                  <a
-                    href={frontmatter.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="Code"
-                    className="inline-flex items-center gap-2 rounded-full liquid-glass px-5 py-2.5 font-outfit text-xs font-bold uppercase tracking-wider text-primary-text transition-colors hover:border-primary/60 hover:text-primary"
-                  >
-                    <IoLogoGithub size={16} aria-hidden="true" />
-                    <span>Codebase</span>
-                  </a>
-                </MagneticButton>
+                <a
+                  href={frontmatter.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border border-[var(--hairline)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <IoLogoGithub size={16} aria-hidden="true" />
+                  <span>Codebase</span>
+                </a>
               )}
             </div>
           </div>
-        </LiquidGlassCard>
+        </header>
 
-        {/* MDX Case Study Body */}
-        <div className="prose prose-lg max-w-none text-secondary-text prose-headings:font-outfit prose-headings:text-primary-text prose-strong:text-primary-text prose-a:text-primary prose-li:marker:text-primary">
+        {/* MDX Body */}
+        <div className="prose prose-base max-w-[65ch] text-[var(--ink-secondary)] prose-headings:font-[var(--font-display)] prose-headings:text-[var(--ink-primary)] prose-h2:text-[28px] prose-strong:text-[var(--ink-primary)] prose-a:text-[var(--accent)] prose-li:marker:text-[var(--accent)]">
           {compiledMdx}
         </div>
       </article>

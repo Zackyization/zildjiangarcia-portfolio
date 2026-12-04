@@ -5,19 +5,28 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { MagneticButton } from "@/components/motion/MagneticButton";
 import styles from "./Navbar.module.css";
 
 const NAV_LINKS = [
-  { href: "/works", label: "Works", cursor: "Open" },
-  { href: "/lab", label: "UI Lab", cursor: "Inspect" },
-  { href: "/play", label: "Play", cursor: "Play", badge: true },
+  { href: "/works", label: "Works" },
+  { href: "/lab", label: "UI Lab" },
+  { href: "/play", label: "Snake" },
 ];
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -32,22 +41,24 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <header className="sticky top-3 z-50 w-full px-4 sm:px-6">
-      <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full liquid-glass px-4 py-2.5 sm:px-6">
-        <MagneticButton strength={0.2}>
-          <Link
-            href="/"
-            data-cursor="Home"
-            className="inline-flex items-center gap-2.5 font-outfit text-sm font-bold tracking-tight text-primary-text transition-colors hover:text-primary"
-          >
-            <span className="h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_12px_var(--primary-glow)]" />
-            <span>Zildjian G.</span>
-          </Link>
-        </MagneticButton>
+    <header
+      className={`sticky top-0 z-50 w-full transition-[background-color,border-color] duration-150 ease-out ${
+        scrolled
+          ? "border-b border-[var(--hairline)] bg-[var(--bg-base)]/92 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-6 sm:px-10">
+        <Link
+          href="/"
+          className="font-[var(--font-display)] text-lg sm:text-xl font-bold tracking-tight text-[var(--ink-primary)] transition-[color] duration-150 ease-out hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        >
+          Zildjian Garcia
+        </Link>
 
-        {/* Desktop nav */}
+        {/* Desktop navigation */}
         <nav
-          className="hidden sm:flex items-center gap-6 text-sm font-outfit font-semibold"
+          className="hidden sm:flex items-center gap-7 text-sm font-medium"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((item) => {
@@ -55,43 +66,33 @@ export function Navbar() {
               pathname === item.href ||
               (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
             return (
-              <MagneticButton key={item.href} strength={0.22}>
-                <Link
-                  href={item.href}
-                  data-cursor={item.cursor}
-                  className={`${styles.navLink} inline-flex items-center gap-1.5 transition-colors ${
-                    isActive
-                      ? "text-primary"
-                      : "text-secondary-text hover:text-primary-text"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {item.badge && (
-                    <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/30">
-                      Game
-                    </span>
-                  )}
-                </Link>
-              </MagneticButton>
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navLink} transition-[color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                  isActive
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {item.label}
+              </Link>
             );
           })}
 
-          <MagneticButton strength={0.22}>
-            <a
-              href="mailto:zildjiangarciaa@gmail.com"
-              data-cursor="Email"
-              className={`${styles.navLink} text-secondary-text hover:text-primary-text transition-colors`}
-              title="zildjiangarciaa@gmail.com"
-            >
-              Contact
-            </a>
-          </MagneticButton>
+          <a
+            href="mailto:zildjiangarciaa@gmail.com"
+            title="zildjiangarciaa@gmail.com"
+            className={`${styles.navLink} text-[var(--ink-secondary)] transition-[color] duration-150 ease-out hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`}
+          >
+            Contact
+          </a>
 
           <ThemeToggle />
         </nav>
 
         {/* Mobile controls */}
-        <div className="flex items-center gap-2 sm:hidden">
+        <div className="flex items-center gap-3 sm:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -99,7 +100,7 @@ export function Navbar() {
             aria-controls="mobile-menu"
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] text-primary-text hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center border border-[var(--hairline)] text-[var(--ink-primary)] transition-[border-color,color] duration-150 ease-out hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
           >
             <FiMenu size={18} aria-hidden="true" />
           </button>
@@ -108,63 +109,65 @@ export function Navbar() {
 
       {/* Overlay */}
       <div
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity sm:hidden ${
+        className={`fixed inset-0 z-40 bg-black/60 transition-[opacity] duration-200 sm:hidden ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setOpen(false)}
       />
 
-      {/* Right-side drawer */}
+      {/* Mobile full-height drawer */}
       <aside
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
-        className={`fixed inset-y-3 right-3 z-50 w-[84%] max-w-xs rounded-3xl liquid-glass-strong p-6 outline-none transition-transform duration-300 will-change-transform sm:hidden ${
-          open ? "translate-x-0" : "translate-x-[115%]"
+        aria-label="Mobile navigation"
+        className={`fixed inset-y-0 right-0 z-50 w-[85%] max-w-xs overscroll-contain border-l border-[var(--hairline)] bg-[var(--bg-base)] p-6 transition-transform duration-300 ease-out will-change-transform sm:hidden ${
+          open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between">
-          <span className="font-outfit text-xs font-bold uppercase tracking-[0.2em] text-primary">
-            Menu
+        <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-4">
+          <span className="font-[var(--font-display)] text-sm font-semibold text-[var(--ink-muted)]">
+            Navigation
           </span>
           <button
             ref={closeBtnRef}
+            type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--glass-border)] text-primary-text hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center border border-[var(--hairline)] text-[var(--ink-primary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
           >
-            <FiX size={20} aria-hidden="true" />
+            <FiX size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <ul className="mt-10 space-y-6">
+        <ul className="mt-8 space-y-5">
           {[
             { href: "/", label: "Home" },
             { href: "/works", label: "Works" },
             { href: "/lab", label: "UI Lab" },
-            { href: "/play", label: "Play" },
+            { href: "/play", label: "Snake" },
           ].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`block text-4xl font-bold font-outfit leading-none transition-colors ${
+                className={`block font-[var(--font-display)] text-3xl font-bold leading-tight transition-[color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   pathname === item.href
-                    ? "text-primary"
-                    : "text-primary-text hover:text-primary"
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--ink-primary)] hover:text-[var(--accent)]"
                 }`}
               >
                 {item.label}
               </Link>
             </li>
           ))}
-          <li className="pt-4 border-t border-[var(--glass-border)] flex flex-col gap-4">
+          <li className="pt-6 border-t border-[var(--hairline)] flex flex-col gap-4 text-sm font-medium">
             <a
               href="https://github.com/Zackyization"
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
-              className="text-lg font-bold font-outfit text-secondary-text hover:text-primary"
+              className="text-[var(--ink-secondary)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               GitHub
             </a>
@@ -173,14 +176,14 @@ export function Navbar() {
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
-              className="text-lg font-bold font-outfit text-secondary-text hover:text-primary"
+              className="text-[var(--ink-secondary)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               LinkedIn
             </a>
             <a
               href="mailto:zildjiangarciaa@gmail.com"
               onClick={() => setOpen(false)}
-              className="text-lg font-bold font-outfit text-primary"
+              className="text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               zildjiangarciaa@gmail.com
             </a>

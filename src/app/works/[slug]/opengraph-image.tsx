@@ -17,15 +17,15 @@ export default async function Image({
   return new ImageResponse(
     <div
       style={{
-        background:
-          "radial-gradient(circle at 80% 20%, rgba(255, 30, 56, 0.28), #050507 60%)",
+        background: "#0a0a0a",
         width: "100%",
         height: "100%",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "64px",
-        color: "#f5f5f7",
+        color: "#ffffff",
+        borderTop: "6px solid #ff1e38",
       }}
     >
       <div
@@ -38,23 +38,23 @@ export default async function Image({
           fontWeight: 700,
         }}
       >
-        <span>ZILDJIAN GARCIA</span>
-        <span style={{ color: "#71757f" }}>|</span>
-        <span style={{ color: "#b8bbc2" }}>
+        <span>Zildjian Garcia</span>
+        <span style={{ color: "#8a8f98" }}>·</span>
+        <span style={{ color: "#dadbdf" }}>
           Product Engineer &amp; UI/UX Designer
         </span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-        <h1 style={{ fontSize: 66, fontWeight: 700, margin: 0, lineHeight: 1.05 }}>
-          {project?.title || "Case Study"}
+        <h1 style={{ fontSize: 66, fontWeight: 700, margin: 0, lineHeight: 1.02 }}>
+          {project?.title || "Case study"}
         </h1>
-        <p style={{ color: "#b8bbc2", fontSize: 28, margin: 0, maxWidth: "900px" }}>
+        <p style={{ color: "#dadbdf", fontSize: 28, margin: 0, maxWidth: "900px" }}>
           {project?.summary || "Product engineering and UI/UX design case study."}
         </p>
       </div>
 
-      <div style={{ fontSize: 22, color: "#71757f" }}>zildjiangarcia.dev</div>
+      <div style={{ fontSize: 22, color: "#8a8f98" }}>zildjiangarcia.dev</div>
     </div>,
     { ...size },
   );

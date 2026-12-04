@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
-import { Sulphur_Point, Outfit } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Navbar } from "@/components/Navbar/Navbar";
 import { Footer } from "@/components/Footer/Footer";
 import { PersonStructuredData } from "@/components/StructuredData/StructuredData";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { LiquidGlassFilter } from "@/components/ui/LiquidGlassFilter";
-import { LiquidAmbientField } from "@/components/home/LiquidAmbientField";
-import { LiquidCursor } from "@/components/motion/LiquidCursor";
 import "./globals.css";
 
-const sulphurPoint = Sulphur_Point({
-  variable: "--font-sulphur-point",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
+  weight: ["500", "600", "700"],
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const inter = Inter({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
@@ -26,6 +23,8 @@ const THEME_INIT_SCRIPT = `
     var saved = localStorage.getItem('zj-theme');
     var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
     document.documentElement.dataset.theme = theme;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0a0a0a');
   } catch (e) {
     document.documentElement.dataset.theme = 'dark';
   }
@@ -97,19 +96,25 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        <meta name="theme-color" content="#0a0a0a" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <PersonStructuredData />
       </head>
       <body
-        className={`${sulphurPoint.variable} ${outfit.variable} antialiased`}
+        className={`${spaceGrotesk.variable} ${inter.variable} antialiased`}
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:bg-[var(--ink-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--bg-base)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        >
+          Skip to content
+        </a>
         <ThemeProvider>
-          <LiquidGlassFilter />
-          <LiquidAmbientField />
-          <LiquidCursor />
-          <div className="relative z-10 min-h-screen flex flex-col">
+          <div className="min-h-screen flex flex-col">
             <Navbar />
-            <main className="flex-1">{children}</main>
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
             <Footer />
           </div>
         </ThemeProvider>

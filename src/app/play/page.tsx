@@ -13,26 +13,22 @@ export const metadata = generatePageMetadata({
 
 export default function PlayPage() {
   return (
-    <div className="relative z-10 min-h-screen px-4 sm:px-6 py-12 max-w-6xl mx-auto">
+    <div className="mx-auto min-h-screen max-w-7xl px-6 sm:px-10 py-14">
       <Link
         href="/"
-        data-cursor="Back"
-        className="inline-flex items-center gap-2 rounded-full liquid-glass px-4 py-2 font-outfit text-xs font-bold uppercase tracking-wider text-secondary-text transition-colors hover:border-primary/50 hover:text-primary mb-8"
+        className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)] transition-[color] duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] mb-10"
       >
-        <FiArrowLeft size={14} aria-hidden="true" />
-        <span>Back Home</span>
+        <FiArrowLeft size={15} aria-hidden="true" />
+        <span>Back home</span>
       </Link>
 
-      <div className="max-w-2xl mb-8">
-        <p className="font-outfit text-xs font-bold uppercase tracking-[0.22em] text-primary">
-          Mini Arcade
-        </p>
-        <h1 className="mt-2 font-outfit text-4xl sm:text-5xl font-bold text-primary-text tracking-tight">
+      <div className="max-w-3xl mb-10 space-y-4">
+        <h1 className="font-[var(--font-display)] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--ink-primary)]">
           Multiver Snake
         </h1>
-        <p className="mt-3 text-base sm:text-lg text-secondary-text leading-relaxed">
-          Steer Multiver across the glass grid, stack hippodog snacks and Clean
-          UI pills, then drop your nickname on the leaderboard.
+        <p className="text-base text-[var(--ink-secondary)] max-w-[60ch]">
+          Guide Multiver around the grid, eat hippodog snacks and Clean UI
+          pills, and post your nickname on the global leaderboard.
         </p>
       </div>
 

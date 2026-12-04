@@ -11,19 +11,14 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      data-cursor={isDark ? "Light" : "Dark"}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="relative inline-flex h-9 items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 text-xs font-outfit font-semibold text-primary-text transition-all duration-200 hover:border-primary/60 hover:bg-[var(--glass-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+      className="inline-flex h-9 items-center gap-2 border border-[var(--hairline)] bg-transparent px-3 text-sm font-medium text-[var(--ink-primary)] transition-[color,border-color,background-color] duration-150 ease-out hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
     >
-      <span className="relative flex h-4 w-4 items-center justify-center text-primary">
-        {isDark ? (
-          <FiSun size={15} aria-hidden="true" />
-        ) : (
-          <FiMoon size={15} aria-hidden="true" />
-        )}
+      <span className="inline-flex items-center justify-center" aria-hidden="true">
+        {isDark ? <FiSun size={15} /> : <FiMoon size={15} />}
       </span>
-      <span className="hidden md:inline">{isDark ? "Dark" : "Light"}</span>
+      <span className="hidden md:inline">{isDark ? "Light" : "Dark"}</span>
     </button>
   );
 }
