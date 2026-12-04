@@ -3,6 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { FiArrowUpRight } from "react-icons/fi";
 import { HeroStage3D } from "@/components/three/HeroStage3D";
+import { HeroGravityStage } from "@/components/home/HeroGravityStage";
+import { HeroRoleHeadline } from "@/components/home/HeroRoleHeadline";
 import { UiLayerExploder3D } from "@/components/three/UiLayerExploder3D";
 import { FeaturedWorksList } from "@/components/works/FeaturedWorksList";
 import { getAllPublishedWorks } from "@/lib/mdx-works";
@@ -11,7 +13,7 @@ import { LAB_ITEMS } from "@/content/lab/lab-items";
 export const metadata: Metadata = {
   title: "Zildjian Garcia - Product Engineer & UI/UX Designer",
   description:
-    "Hey there, I'm Zee Jay. Product Engineer and UI/UX Designer building at Google in Singapore.",
+    "Zildjian Garcia (Zee Jay) is a Product Engineer and UI/UX Designer building at Google in Singapore.",
 };
 
 export default function Home() {
@@ -20,27 +22,24 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 sm:px-10">
-      {/* 1. Monumental Depth & Occlusion Hero */}
-      <section className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-between pt-6 pb-8">
-        <div className="relative flex flex-1 flex-col md:flex-row items-center justify-center gap-6 py-4 sm:py-8">
-          <h1 className="hero-display relative z-10 w-full text-center text-[var(--ink-primary)] select-none">
-            Product Engineer
-            <br />
-            &amp;{" "}
-            <span className="text-[var(--accent)]">UI/UX Designer</span>
-          </h1>
+      {/* 1. 100vh Hero: TextRotate Title + Centered Retro 3D Desk + Falling Skill Pills */}
+      <section className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-between pt-4 pb-6 sm:pt-6 sm:pb-8">
+        <HeroGravityStage className="items-center justify-start pt-4 gap-3 pb-24 sm:pt-6 md:justify-center md:pt-0 md:pb-16">
+          <HeroRoleHeadline />
 
-          {/* Interactive 3D Refractive Monolith: stacked cleanly on mobile, depth-layered on md+ */}
-          <div className="relative z-20 flex items-center justify-center md:pointer-events-none md:absolute md:inset-0">
-            <HeroStage3D className="pointer-events-auto h-52 w-52 sm:h-64 sm:w-64 md:h-80 md:w-80 lg:h-[400px] lg:w-[400px]" />
+          {/* Interactive 3D Retro Computer + Keyboard + SNES Controller */}
+          <div
+            data-gravity-obstacle
+            className="relative z-20 flex items-center justify-center"
+          >
+            <HeroStage3D className="pointer-events-auto h-52 w-[300px] sm:h-64 sm:w-[390px] md:h-[310px] md:w-[460px] lg:h-[350px] lg:w-[520px]" />
           </div>
-        </div>
+        </HeroGravityStage>
 
         {/* Bottom horizon bar */}
-        <div className="relative z-30 flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-[var(--hairline)] pt-6">
+        <div className="relative z-30 flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-[var(--hairline)] pt-5">
           <p className="max-w-[46ch] text-base text-[var(--ink-secondary)]">
-            Hey there, I&apos;m Zee Jay. I build products and design interfaces
-            at Google in Singapore.
+            Building products and designing interfaces at Google in Singapore.
           </p>
 
           <div className="flex flex-wrap items-center gap-6 shrink-0">

@@ -57,7 +57,7 @@ const DIR_DELTA: Record<Direction, GridPoint> = {
 };
 
 const ZEEJAY_QUIPS = [
-  "Ok so you clipped the wall there, honestly happens to everyone.",
+  "Clipped the wall right there. Happens to everyone.",
   "Clean steering. Multiver and the hippodogs approve.",
   "Not bad at all. Drop your nickname and lock that score in.",
   "You kept things simple and grabbed a decent stack of snacks.",

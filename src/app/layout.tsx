@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: "Zildjian Garcia - %s",
   },
   description:
-    "Hey there, I'm Zildjian, you can call me Zee Jay. Product Engineer and UI/UX Designer building at Google in Singapore.",
+    "Zildjian Garcia (Zee Jay) is a Product Engineer and UI/UX Designer building at Google in Singapore.",
   keywords: [
     "Product Engineer",
     "UI/UX Designer",

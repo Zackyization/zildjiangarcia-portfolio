@@ -12,7 +12,7 @@ const RefractiveHeroScene = dynamic(
         aria-hidden="true"
         className="h-full w-full flex items-center justify-center"
       >
-        <div className="h-48 w-48 border border-[var(--hairline)]" />
+        <div className="h-44 w-56 border border-[var(--hairline)]" />
       </div>
     ),
   },

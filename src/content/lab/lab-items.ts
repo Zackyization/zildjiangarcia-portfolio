@@ -19,7 +19,7 @@ export const LAB_ITEMS: LabItem[] = [
     tag: "System",
     year: "2026",
     image: "/assets/lab/swiss-grid-study.png",
-    note: "Ok so here I tried dropping heavy rounded cards and just using thin 1px borders and clear spacing to separate sections.",
+    note: "Tried dropping heavy rounded cards and using thin 1px borders and clear spacing to separate sections.",
     frictionRemoved:
       "Removed extra boxes around every block so numbers and notes are easier to read fast.",
     aspect: "wide",

@@ -15,6 +15,8 @@
     "@netlify/blobs": "^10.0.2",
     "@next/mdx": "^16.4.5",
     "gray-matter": "^4.0.1",
+    "matter-js": "^0.18.0",
+    "motion": "^12.20.4",
     "next": "16.4.5",
     "next-mdx-remote": "5.0.0",
     "react": "19.2.1",
@@ -26,6 +28,7 @@
     "@netlify/plugin-nextjs": "^5.7.6",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
+    "@types/matter-js": "^0.19.7",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -39,7 +42,8 @@
   },
   "pnpm": {
     "overrides": {
-      "flatted": ">=3.4.2"
+      "flatted": ">=3.4.2",
+      "motion-dom": "12.22.0"
     }
   }
 }
