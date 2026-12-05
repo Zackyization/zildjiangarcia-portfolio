@@ -1,9 +1,5 @@
-# Allow all crawlers
 User-agent: *
 Allow: /
+Disallow: /api/
 
-# Disallow admin or private routes (if any)
-# Disallow: /admin
-
-# Sitemap location
 Sitemap: https://zildjiangarcia.dev/sitemap.xml

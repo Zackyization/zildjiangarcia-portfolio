@@ -8,30 +8,53 @@ export function PersonStructuredData({
 }: PersonStructuredDataProps = {}) {
   const defaultSchema = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Zildjian Garcia",
-    alternateName: "Zee Jay",
-    url: "https://zildjiangarcia.dev",
-    image: "https://zildjiangarcia.dev/og-image.webp",
-    jobTitle: "Product Engineer & UI/UX Designer",
-    worksFor: {
-      "@type": "Organization",
-      name: "Google",
-    },
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: "Nanyang Technological University",
-    },
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Singapore",
-      addressCountry: "SG",
-    },
-    sameAs: [
-      "https://github.com/Zackyization",
-      "https://www.linkedin.com/in/zildjian-aquino-garcia",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://zildjiangarcia.dev/#website",
+        url: "https://zildjiangarcia.dev",
+        name: "Zildjian Garcia",
+        alternateName: "Zee Jay",
+      },
+      {
+        "@type": "Person",
+        "@id": "https://zildjiangarcia.dev/#person",
+        name: "Zildjian Garcia",
+        alternateName: "Zee Jay",
+        url: "https://zildjiangarcia.dev",
+        image: "https://zildjiangarcia.dev/og-image.webp",
+        jobTitle:
+          "Product Engineer, UI/UX Designer & Cloud Solution Architect",
+        knowsAbout: [
+          "Product Engineering",
+          "Software Engineering",
+          "Solution Architecture",
+          "Cloud Architecture",
+          "UI/UX Design",
+          "Web Development",
+          "Design Systems",
+          "Game Development",
+        ],
+        worksFor: {
+          "@type": "Organization",
+          name: "Google",
+        },
+        alumniOf: {
+          "@type": "EducationalOrganization",
+          name: "Nanyang Technological University",
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Singapore",
+          addressCountry: "SG",
+        },
+        sameAs: [
+          "https://github.com/Zackyization",
+          "https://www.linkedin.com/in/zildjian-aquino-garcia",
+        ],
+        email: "zildjiangarciaa@gmail.com",
+      },
     ],
-    email: "zildjiangarciaa@gmail.com",
   };
 
   const finalSchema = schema || defaultSchema;

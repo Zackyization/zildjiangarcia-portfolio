@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: WorkPageProps) {
       title: "Project Not Found",
       description: "That project could not be found.",
       path: `/works/${slug}`,
+      noIndex: true,
     });
   }
 

@@ -11,9 +11,35 @@ import { getAllPublishedWorks } from "@/lib/mdx-works";
 import { LAB_ITEMS } from "@/content/lab/lab-items";
 
 export const metadata: Metadata = {
-  title: "Zildjian Garcia - Product Engineer & UI/UX Designer",
+  title: "Zildjian Garcia - Product Engineer, UI/UX Designer & Architect",
   description:
-    "Zildjian Garcia (Zee Jay) is a Product Engineer and UI/UX Designer building at Google in Singapore.",
+    "Zildjian Garcia (Zee Jay) is a Product Engineer, UI/UX Designer, Solution Architect, and Cloud Architect building at Google in Singapore.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Zildjian Garcia",
+    url: "https://zildjiangarcia.dev",
+    title: "Zildjian Garcia - Product Engineer, UI/UX Designer & Architect",
+    description:
+      "Zildjian Garcia (Zee Jay) is a Product Engineer, UI/UX Designer, Solution Architect, and Cloud Architect building at Google in Singapore.",
+    images: [
+      {
+        url: "/og-image.webp",
+        width: 1200,
+        height: 630,
+        alt: "Zildjian Garcia - Portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Zildjian Garcia - Product Engineer, UI/UX Designer & Architect",
+    description:
+      "Zildjian Garcia (Zee Jay) is a Product Engineer, UI/UX Designer, Solution Architect, and Cloud Architect building at Google in Singapore.",
+    images: ["/og-image.webp"],
+  },
 };
 
 export default function Home() {
@@ -138,6 +164,7 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5">
             <div className="relative aspect-square w-full max-w-md border border-[var(--hairline)] bg-[var(--bg-surface)] p-6">
+              {/* TODO: Change this picture to something else, a picture of your google headshot? */}
               <Image
                 src="/assets/home/zj_blob.png"
                 alt="Portrait of Zildjian Garcia"
@@ -188,7 +215,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Multiver Snake Teaser */}
+      {/* 5.Snake Teaser */}
       <section className="border-t border-[var(--hairline)] py-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-8 space-y-4">

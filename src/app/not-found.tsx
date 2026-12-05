@@ -8,6 +8,7 @@ export const metadata = generatePageMetadata({
     "Looks like that page does not exist. Head back home or play Multiver Snake.",
   path: "/404",
   keywords: ["404", "Page Not Found"],
+  noIndex: true,
 });
 
 export default function NotFound() {

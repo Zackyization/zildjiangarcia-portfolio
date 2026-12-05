@@ -6,6 +6,7 @@ interface GenerateMetadataParams {
   path: string;
   ogImage?: string;
   keywords?: string[];
+  noIndex?: boolean;
 }
 
 export function generatePageMetadata({
@@ -14,6 +15,7 @@ export function generatePageMetadata({
   path,
   ogImage = "/og-image.webp",
   keywords = [],
+  noIndex = false,
 }: GenerateMetadataParams): Metadata {
   const url = `https://zildjiangarcia.dev${path}`;
 
@@ -24,14 +26,19 @@ export function generatePageMetadata({
       "Zildjian Garcia",
       "Zee Jay",
       "Product Engineer",
+      "Software Engineer",
+      "Solution Architect",
+      "Cloud Architect",
       "UI/UX Designer",
-      "Design Engineering",
+      "Design Systems",
       "Google",
       "Singapore",
       "Portfolio",
       ...keywords,
     ],
     openGraph: {
+      type: "website",
+      siteName: "Zildjian Garcia",
       title: `Zildjian Garcia - ${title}`,
       description,
       url,
@@ -53,5 +60,11 @@ export function generatePageMetadata({
     alternates: {
       canonical: path,
     },
+    ...(noIndex && {
+      robots: {
+        index: false,
+        follow: false,
+      },
+    }),
   };
 }

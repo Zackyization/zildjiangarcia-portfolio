@@ -1,0 +1,21 @@
+{
+  "name": "Zildjian Garcia - Portfolio",
+  "short_name": "Zee Jay",
+  "description": "Zildjian Garcia (Zee Jay) - Product Engineer, UI/UX Designer, Solution Architect, and Cloud Architect at Google in Singapore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48 256x256",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
