@@ -6,27 +6,24 @@ import { FiRotateCcw } from "react-icons/fi";
 
 interface SkillPill {
   label: string;
-  variant: "accent" | "primary" | "surface" | "outline-accent";
+  variant: "blue" | "red" | "yellow" | "green";
 }
 
 export const HERO_SKILL_PILLS: SkillPill[] = [
-  { label: "Product Engineering", variant: "accent" },
-  { label: "UI/UX Design", variant: "primary" },
-  { label: "Solution Architecture", variant: "surface" },
-  { label: "Web Development", variant: "surface" },
-  { label: "Design Systems", variant: "surface" },
-  { label: "Cloud Architecture", variant: "surface" },
-  { label: "Indie Game Dev", variant: "outline-accent" },
+  { label: "Product Engineering", variant: "blue" },
+  { label: "UI/UX Design", variant: "red" },
+  { label: "Solution Architecture", variant: "yellow" },
+  { label: "Web Development", variant: "green" },
+  { label: "Design Systems", variant: "red" },
+  { label: "Cloud Architecture", variant: "blue" },
+  { label: "Indie Game Dev", variant: "green" },
 ];
 
 const VARIANT_CLASSES: Record<SkillPill["variant"], string> = {
-  accent: "bg-[var(--accent)] text-white border border-[var(--accent)]",
-  primary:
-    "bg-[var(--ink-primary)] text-[var(--bg-base)] border border-[var(--ink-primary)]",
-  surface:
-    "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--hairline-strong)]",
-  "outline-accent":
-    "bg-[var(--bg-base)] text-[var(--ink-primary)] border border-[var(--accent)]",
+  blue: "bg-[#4285F4] text-[#ffffff] border border-[#4285F4]",
+  red: "bg-[#EA4335] text-[#ffffff] border border-[#EA4335]",
+  yellow: "bg-[#FBBC05] text-[#ffffff] border border-[#FBBC05]",
+  green: "bg-[#34A853] text-[#ffffff] border border-[#34A853]",
 };
 
 interface HeroGravityStageProps {
@@ -297,7 +294,7 @@ export function HeroGravityStage({
           {HERO_SKILL_PILLS.map((pill) => (
             <span
               key={pill.label}
-              className={`rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap ${VARIANT_CLASSES[pill.variant]}`}
+              className={`rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ${VARIANT_CLASSES[pill.variant]}`}
             >
               {pill.label}
             </span>
@@ -321,7 +318,7 @@ export function HeroGravityStage({
                     physicsLayerRef.current.style.pointerEvents = "auto";
                   }
                 }}
-                className={`pointer-events-auto absolute left-0 top-0 select-none touch-none rounded-full px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap cursor-grab active:cursor-grabbing ${VARIANT_CLASSES[pill.variant]} ${ready ? "opacity-100" : "opacity-0"}`}
+                className={`pointer-events-auto absolute left-0 top-0 select-none touch-none rounded-full px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-grab active:cursor-grabbing ${VARIANT_CLASSES[pill.variant]} ${ready ? "opacity-100" : "opacity-0"}`}
               >
                 {pill.label}
               </div>
