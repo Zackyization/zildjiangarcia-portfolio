@@ -1,88 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
+import {
+  FiArrowDown,
+  FiArrowLeft,
+  FiArrowRight,
+  FiArrowUp,
+  FiVolume2,
+  FiVolumeX,
+  FiX,
+} from "react-icons/fi";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import {
+  CrtArcadeEngine,
+  type InputAction,
+} from "@/components/three/crtArcadeEngine";
+import {
+  DESK_LAYOUT,
+  buildRetroDeskRig,
+  computeZoomedCameraDistance,
+} from "@/components/three/crtSceneLayout";
 
 interface RefractiveHeroSceneProps {
   glbUrl?: string;
   className?: string;
-}
-
-function createCrtScreenTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 360;
-  const ctx = canvas.getContext("2d");
-
-  if (ctx) {
-    ctx.fillStyle = "#08090c";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle architectural coordinate grid
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-    ctx.lineWidth = 1;
-    for (let x = 32; x < canvas.width; x += 32) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, canvas.height);
-      ctx.stroke();
-    }
-    for (let y = 32; y < canvas.height; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(canvas.width, y);
-      ctx.stroke();
-    }
-
-    // Header rule + signal dot
-    ctx.fillStyle = "#ff1e38";
-    ctx.fillRect(36, 36, 12, 12);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 20px monospace";
-    ctx.fillText("SYS.1994 // READY", 60, 49);
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-    ctx.beginPath();
-    ctx.moveTo(36, 68);
-    ctx.lineTo(476, 68);
-    ctx.stroke();
-
-    // Minimal retro snake / wireframe graphic inside CRT
-    ctx.strokeStyle = "rgba(255, 30, 56, 0.9)";
-    ctx.lineWidth = 8;
-    ctx.lineCap = "square";
-    ctx.beginPath();
-    ctx.moveTo(84, 210);
-    ctx.lineTo(188, 210);
-    ctx.lineTo(188, 138);
-    ctx.lineTo(296, 138);
-    ctx.lineTo(296, 186);
-    ctx.lineTo(356, 186);
-    ctx.stroke();
-
-    // Pixel target snack
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(408, 174, 24, 24);
-
-    // Bottom status bar
-    ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-    ctx.font = "16px monospace";
-    ctx.fillText("DESIGN  CODE  PLAY", 36, 312);
-    ctx.fillStyle = "#ff1e38";
-    ctx.fillRect(420, 298, 56, 14);
-
-    // Subtle CRT scanlines
-    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
-    for (let y = 0; y < canvas.height; y += 4) {
-      ctx.fillRect(0, y, canvas.width, 1.5);
-    }
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
 }
 
 function StaticArchitecturalFallback() {
@@ -121,16 +64,27 @@ function StaticArchitecturalFallback() {
           strokeWidth="1.5"
         />
         <rect
-          x="104"
-          y="212"
-          width="152"
-          height="42"
-          rx="21"
+          x="84"
+          y="214"
+          width="84"
+          height="32"
+          rx="16"
           fill="none"
           stroke="var(--ink-primary)"
           strokeWidth="1.5"
         />
-        <circle cx="222" cy="233" r="6" fill="var(--accent)" />
+        <rect
+          x="192"
+          y="214"
+          width="84"
+          height="32"
+          rx="16"
+          fill="none"
+          stroke="var(--ink-primary)"
+          strokeWidth="1.5"
+        />
+        <circle cx="150" cy="230" r="4" fill="var(--accent)" />
+        <circle cx="258" cy="230" r="4" fill="var(--accent)" />
       </svg>
     </div>
   );
@@ -141,10 +95,58 @@ export function RefractiveHeroScene({
   className = "",
 }: RefractiveHeroSceneProps) {
   const { theme } = useTheme();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const idleMountRef = useRef<HTMLDivElement>(null);
+  const theaterMountRef = useRef<HTMLDivElement>(null);
+  const theaterDialogRef = useRef<HTMLDivElement>(null);
+  const triggerBtnRef = useRef<HTMLButtonElement>(null);
+
   const themeRef = useRef(theme);
+  const theaterOpenRef = useRef(false);
   const renderOnceRef = useRef<(() => void) | null>(null);
+  const resizeSceneRef = useRef<((w: number, h: number) => void) | null>(null);
+  const engineRef = useRef<CrtArcadeEngine | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [theaterOpen, setTheaterOpen] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [screenHovered, setScreenHovered] = useState(false);
+  const [liveStatus, setLiveStatus] = useState(
+    "CRT monitor ready. Activate to open 8-bit Snake.",
+  );
+
+  const openTheater = useCallback(() => {
+    engineRef.current?.enterTheater();
+    setTheaterOpen(true);
+    setScreenHovered(false);
+  }, []);
+
+  const closeTheater = useCallback(() => {
+    engineRef.current?.exitTheater();
+    setTheaterOpen(false);
+    setScreenHovered(false);
+    window.requestAnimationFrame(() => {
+      triggerBtnRef.current?.focus();
+    });
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const audio = engineRef.current?.getAudio();
+    if (!audio) return;
+    const nextMuted = !audio.isMuted();
+    audio.setMuted(nextMuted);
+    setMuted(nextMuted);
+  }, []);
+
+  const sendPadInput = useCallback(
+    (action: InputAction, char?: string) => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      engine.handleInput(action, char);
+      renderOnceRef.current?.();
+    },
+    [],
+  );
 
   useEffect(() => {
     themeRef.current = theme;
@@ -152,8 +154,9 @@ export function RefractiveHeroScene({
   }, [theme]);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    if (fallbackMode) return;
+    const idleEl = idleMountRef.current;
+    if (!idleEl) return;
 
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -171,13 +174,15 @@ export function RefractiveHeroScene({
       return;
     }
 
-    const width = container.clientWidth || 460;
-    const height = container.clientHeight || 360;
+    rendererRef.current = renderer;
+    const initW = idleEl.clientWidth || 460;
+    const initH = idleEl.clientHeight || 350;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
-    container.appendChild(renderer.domElement);
+    renderer.domElement.className = "block h-full w-full touch-none";
+    idleEl.appendChild(renderer.domElement);
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -186,9 +191,15 @@ export function RefractiveHeroScene({
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.72, 6.1);
-    camera.lookAt(0, -0.08, 0.15);
+    const camera = new THREE.PerspectiveCamera(
+      DESK_LAYOUT.cameraFovDeg,
+      initW / initH,
+      0.1,
+      100,
+    );
+    camera.position.set(...DESK_LAYOUT.cameraIdlePos);
+    const lookAtCurrent = new THREE.Vector3(...DESK_LAYOUT.cameraIdleLookAt);
+    camera.lookAt(lookAtCurrent);
 
     // Three-point architectural lighting rig
     const ambient = new THREE.AmbientLight(0xffffff, 1.05);
@@ -209,17 +220,7 @@ export function RefractiveHeroScene({
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    const retroGroup = new THREE.Group();
-    retroGroup.position.set(0, -0.1, -0.1);
-    rootGroup.add(retroGroup);
-
-    // Track geometries and materials for clean unmount disposal
-    const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
-    const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
-      geometries.push(g);
-      return g;
-    };
     const trackMat = <T extends THREE.Material>(m: T): T => {
       materials.push(m);
       return m;
@@ -277,245 +278,30 @@ export function RefractiveHeroScene({
       }),
     );
 
-    const crtTexture = createCrtScreenTexture();
+    const crtCanvas = document.createElement("canvas");
+    const crtTexture = new THREE.CanvasTexture(crtCanvas);
+    crtTexture.colorSpace = THREE.SRGBColorSpace;
+    crtTexture.magFilter = THREE.NearestFilter;
+    crtTexture.minFilter = THREE.LinearFilter;
+
     const crtMat = trackMat(
       new THREE.MeshBasicMaterial({
         map: crtTexture,
       }),
     );
 
-    const addBoxWithWire = (
-      parent: THREE.Object3D,
-      w: number,
-      h: number,
-      d: number,
-      mat: THREE.Material,
-      pos: [number, number, number],
-      rot?: [number, number, number],
-    ) => {
-      const geo = trackGeo(new THREE.BoxGeometry(w, h, d));
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(pos[0], pos[1], pos[2]);
-      if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
-      const edges = new THREE.LineSegments(
-        trackGeo(new THREE.EdgesGeometry(geo)),
-        wireMat,
-      );
-      mesh.add(edges);
-      parent.add(mesh);
-      return mesh;
-    };
-
-    // 1. Desktop Base Unit
-    addBoxWithWire(retroGroup, 2.15, 0.36, 1.48, shellMat, [0, -0.44, -0.25]);
-    // Floppy drive bay & eject notch
-    addBoxWithWire(
-      retroGroup,
-      0.56,
-      0.06,
-      0.04,
-      panelDarkMat,
-      [0.52, -0.42, 0.49],
-    );
-    // Air vent grooves
-    for (let i = 0; i < 4; i++) {
-      const vent = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(0.11, 0.18, 0.03)),
-        panelDarkMat,
-      );
-      vent.position.set(-0.78 + i * 0.16, -0.44, 0.49);
-      retroGroup.add(vent);
-    }
-    // Red power LED
-    const powerLed = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.06, 0.035, 0.04)),
-      accentMat,
-    );
-    powerLed.position.set(0.88, -0.42, 0.49);
-    retroGroup.add(powerLed);
-
-    // 2. CRT Monitor + Neck + Rear Hump + Glowing Screen
-    const neck = new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(0.32, 0.42, 0.14, 24)),
-      panelDarkMat,
-    );
-    neck.position.set(0, -0.2, -0.24);
-    retroGroup.add(neck);
-
-    addBoxWithWire(retroGroup, 1.84, 1.4, 0.9, shellMat, [0, 0.56, -0.18]);
-    // Classic CRT tapered back housing
-    addBoxWithWire(retroGroup, 1.24, 0.94, 0.5, shellMat, [0, 0.54, -0.86]);
-    // Recessed screen frame
-    addBoxWithWire(
-      retroGroup,
-      1.52,
-      1.08,
-      0.08,
-      panelDarkMat,
-      [0, 0.58, 0.25],
-    );
-
-    const screenMesh = new THREE.Mesh(
-      trackGeo(new THREE.PlaneGeometry(1.38, 0.95)),
-      crtMat,
-    );
-    screenMesh.position.set(0, 0.58, 0.3);
-    retroGroup.add(screenMesh);
-
-    // Tiny CRT chin power button
-    const crtBtn = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.09, 0.04, 0.04)),
-      accentMat,
-    );
-    crtBtn.position.set(0.68, -0.04, 0.28);
-    retroGroup.add(crtBtn);
-
-    // 3. Mechanical Keyboard (left-center front)
-    const keyboardGroup = new THREE.Group();
-    keyboardGroup.position.set(-0.26, -0.58, 0.95);
-    keyboardGroup.rotation.set(0.14, 0.12, 0);
-    retroGroup.add(keyboardGroup);
-
-    addBoxWithWire(keyboardGroup, 1.86, 0.1, 0.68, shellMat, [0, 0, 0]);
-    const keyGeo = trackGeo(new THREE.BoxGeometry(0.1, 0.045, 0.1));
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 12; col++) {
-        // Leave bottom center clear for the wide spacebar
-        if (row === 3 && col >= 3 && col <= 7) continue;
-        const isEsc = row === 0 && col === 0;
-        const isEnter = row === 2 && col === 11;
-        const cap = new THREE.Mesh(
-          keyGeo,
-          isEsc || isEnter ? accentMat : keycapMat,
-        );
-        cap.position.set(-0.77 + col * 0.14, 0.065, -0.2 + row * 0.13);
-        keyboardGroup.add(cap);
-      }
-    }
-    // Spacebar
-    const spacebar = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.66, 0.045, 0.1)),
-      keycapMat,
-    );
-    spacebar.position.set(-0.07, 0.065, -0.2 + 3 * 0.13);
-    keyboardGroup.add(spacebar);
-
-    // Keyboard cable curving back to desktop unit
-    const kbCableCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.28, -0.56, 0.62),
-      new THREE.Vector3(-0.32, -0.52, 0.42),
-      new THREE.Vector3(-0.2, -0.46, 0.22),
-    ]);
-    const kbCable = new THREE.Mesh(
-      trackGeo(new THREE.TubeGeometry(kbCableCurve, 16, 0.022, 8, false)),
-      cableMat,
-    );
-    retroGroup.add(kbCable);
-
-    // 4. SNES-Inspired Gamepad (foreground right, angled toward viewer)
-    const padGroup = new THREE.Group();
-    padGroup.position.set(1.06, -0.45, 1.25);
-    padGroup.rotation.set(-0.46, -0.34, 0.06);
-    retroGroup.add(padGroup);
-
-    const bodyDepth = 0.14;
-    // Center bridge
-    addBoxWithWire(
-      padGroup,
-      0.86,
-      0.44,
-      bodyDepth,
+    const deskRig = buildRetroDeskRig({
       shellMat,
-      [0, 0, 0],
-    );
-    // Left and right rounded handle discs (classic SNES dog-bone silhouette)
-    const podGeo = trackGeo(
-      new THREE.CylinderGeometry(0.28, 0.28, bodyDepth, 28),
-    );
-    const podEdgeGeo = trackGeo(new THREE.EdgesGeometry(podGeo));
-    [-0.43, 0.43].forEach((xPos) => {
-      const pod = new THREE.Mesh(podGeo, shellMat);
-      pod.rotation.x = Math.PI / 2;
-      pod.position.set(xPos, -0.02, 0);
-      pod.add(new THREE.LineSegments(podEdgeGeo, wireMat));
-      padGroup.add(pod);
-    });
-
-    // Top shoulder bumpers (L / R)
-    [-0.4, 0.4].forEach((xPos) => {
-      addBoxWithWire(
-        padGroup,
-        0.26,
-        0.04,
-        0.1,
-        panelDarkMat,
-        [xPos, 0.25, -0.01],
-      );
-    });
-
-    // Left dark circular D-pad recess + Cross D-pad
-    const padWellGeo = trackGeo(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 24));
-    const leftWell = new THREE.Mesh(padWellGeo, panelDarkMat);
-    leftWell.rotation.x = Math.PI / 2;
-    leftWell.position.set(-0.43, -0.01, bodyDepth / 2 + 0.005);
-    padGroup.add(leftWell);
-
-    const dpadH = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.22, 0.075, 0.045)),
+      panelDarkMat,
+      keycapMat,
+      accentMat,
       contrastBtnMat,
-    );
-    dpadH.position.set(-0.43, -0.01, bodyDepth / 2 + 0.028);
-    const dpadV = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.075, 0.22, 0.045)),
-      contrastBtnMat,
-    );
-    dpadV.position.set(-0.43, -0.01, bodyDepth / 2 + 0.028);
-    padGroup.add(dpadH, dpadV);
-
-    // Center angled SELECT & START pills
-    const pillBtnGeo = trackGeo(new THREE.BoxGeometry(0.11, 0.036, 0.03));
-    [-0.085, 0.085].forEach((xPos) => {
-      const btn = new THREE.Mesh(pillBtnGeo, panelDarkMat);
-      btn.position.set(xPos, -0.05, bodyDepth / 2 + 0.012);
-      btn.rotation.z = 0.45;
-      padGroup.add(btn);
-    });
-
-    // Right circular button well + 4 diamond ABXY face buttons
-    const rightWell = new THREE.Mesh(padWellGeo, panelDarkMat);
-    rightWell.rotation.x = Math.PI / 2;
-    rightWell.position.set(0.43, -0.01, bodyDepth / 2 + 0.005);
-    padGroup.add(rightWell);
-
-    const faceBtnGeo = trackGeo(
-      new THREE.CylinderGeometry(0.048, 0.048, 0.04, 18),
-    );
-    const buttonLayout: Array<[number, number, THREE.Material]> = [
-      [0.43, 0.085, contrastBtnMat], // X (top)
-      [0.335, -0.01, contrastBtnMat], // Y (left)
-      [0.525, -0.01, accentMat], // A (right - vivid red)
-      [0.43, -0.105, accentMat], // B (bottom - vivid red)
-    ];
-    buttonLayout.forEach(([bx, by, bMat]) => {
-      const btn = new THREE.Mesh(faceBtnGeo, bMat);
-      btn.rotation.x = Math.PI / 2;
-      btn.position.set(bx, by, bodyDepth / 2 + 0.022);
-      padGroup.add(btn);
-    });
-
-    // Controller cord curving back to the desktop tower
-    const padCableCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.98, -0.34, 1.12),
-      new THREE.Vector3(1.12, -0.48, 0.72),
-      new THREE.Vector3(0.86, -0.44, 0.32),
-    ]);
-    const padCable = new THREE.Mesh(
-      trackGeo(new THREE.TubeGeometry(padCableCurve, 20, 0.02, 8, false)),
+      wireMat,
       cableMat,
-    );
-    retroGroup.add(padCable);
+      crtMat,
+    });
+    rootGroup.add(deskRig.retroGroup);
 
-    // Optional Blender .glb slot preserved
     let customModel: THREE.Object3D | null = null;
     let disposed = false;
     if (glbUrl) {
@@ -535,7 +321,7 @@ export function RefractiveHeroScene({
               const scale = 2.6 / maxDim;
               customModel.scale.setScalar(scale);
               customModel.position.sub(center.multiplyScalar(scale));
-              retroGroup.visible = false;
+              deskRig.retroGroup.visible = false;
               rootGroup.add(customModel);
             },
             undefined,
@@ -559,7 +345,6 @@ export function RefractiveHeroScene({
       cableMat.color.setHex(isLight ? 0x2a2d36 : 0x262932);
     };
 
-    // Pointer interaction (base 3/4 sculptural angle + drag orbit)
     const baseRotX = 0.06;
     const baseRotY = -0.34;
     let targetRotX = baseRotX;
@@ -569,22 +354,104 @@ export function RefractiveHeroScene({
     let lastY = 0;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
+    let pointerDownPos: { x: number; y: number } | null = null;
+    let touchSwipeStart: { x: number; y: number } | null = null;
 
     rootGroup.rotation.set(baseRotX, baseRotY, 0);
 
-    const renderStaticFrame = () => {
+    const idleCamVec = new THREE.Vector3(...DESK_LAYOUT.cameraIdlePos);
+    const idleLookVec = new THREE.Vector3(...DESK_LAYOUT.cameraIdleLookAt);
+    const zoomCamVec = new THREE.Vector3(
+      0,
+      DESK_LAYOUT.screenWorldY,
+      computeZoomedCameraDistance(initW / initH),
+    );
+    const zoomLookVec = new THREE.Vector3(
+      0,
+      DESK_LAYOUT.screenWorldY,
+      DESK_LAYOUT.screenWorldZ,
+    );
+
+    const renderCurrentFrame = () => {
       syncThemeMaterials();
-      rootGroup.rotation.y = targetRotY + dragOffsetY;
-      rootGroup.rotation.x = THREE.MathUtils.clamp(
-        targetRotX + dragOffsetX,
-        -0.55,
-        0.55,
-      );
+      crtTexture.needsUpdate = true;
       renderer.render(scene, camera);
     };
-    renderOnceRef.current = renderStaticFrame;
+
+    const renderStaticFrame = () => {
+      if (theaterOpenRef.current) {
+        rootGroup.rotation.set(0, 0, 0);
+        deskRig.retroGroup.position.set(...DESK_LAYOUT.retroGroupOffset);
+        camera.position.copy(zoomCamVec);
+        lookAtCurrent.copy(zoomLookVec);
+        camera.lookAt(lookAtCurrent);
+      } else {
+        rootGroup.rotation.y = targetRotY + dragOffsetY;
+        rootGroup.rotation.x = THREE.MathUtils.clamp(
+          targetRotX + dragOffsetX,
+          -0.55,
+          0.55,
+        );
+        deskRig.retroGroup.position.set(...DESK_LAYOUT.retroGroupOffset);
+        camera.position.copy(idleCamVec);
+        lookAtCurrent.copy(idleLookVec);
+        camera.lookAt(lookAtCurrent);
+      }
+      renderCurrentFrame();
+    };
+
+    const arcadeEngine = new CrtArcadeEngine({
+      canvas: crtCanvas,
+      reducedMotion,
+      onStateChange: () => {
+        setLiveStatus(arcadeEngine.getAccessibleStatus());
+        crtTexture.needsUpdate = true;
+        if (reducedMotion) renderStaticFrame();
+      },
+    });
+    engineRef.current = arcadeEngine;
+    crtTexture.needsUpdate = true;
+
+    renderOnceRef.current = () => {
+      if (reducedMotion) renderStaticFrame();
+      else renderCurrentFrame();
+    };
+
+    resizeSceneRef.current = (w: number, h: number) => {
+      const safeW = Math.max(100, w);
+      const safeH = Math.max(100, h);
+      camera.aspect = safeW / safeH;
+      camera.updateProjectionMatrix();
+      zoomCamVec.set(
+        0,
+        DESK_LAYOUT.screenWorldY,
+        computeZoomedCameraDistance(camera.aspect),
+      );
+      renderer.setSize(safeW, safeH);
+      if (reducedMotion) renderStaticFrame();
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    const raycastScreen = (clientX: number, clientY: number) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const targets = theaterOpenRef.current
+        ? [deskRig.screenMesh]
+        : [deskRig.screenMesh, deskRig.screenFrame];
+      const hits = raycaster.intersectObjects(targets, false);
+      return hits[0] ?? null;
+    };
+
+    const canvasEl = renderer.domElement;
 
     const onPointerMove = (e: PointerEvent) => {
+      if (theaterOpenRef.current) return;
+
       if (dragActive) {
         dragOffsetY += (e.clientX - lastX) * 0.008;
         dragOffsetX += (e.clientY - lastY) * 0.008;
@@ -593,50 +460,93 @@ export function RefractiveHeroScene({
         if (reducedMotion) renderStaticFrame();
         return;
       }
-      if (reducedMotion) return;
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+
+      const hit = raycastScreen(e.clientX, e.clientY);
+      const isOverScreen = Boolean(hit);
+      arcadeEngine.setHovered(isOverScreen);
+      setScreenHovered(isOverScreen);
+
+      if (reducedMotion) {
+        if (arcadeEngine.step(performance.now())) {
+          renderStaticFrame();
+        }
+        return;
+      }
+
+      const rect = canvasEl.getBoundingClientRect();
+      const nx =
+        ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny =
+        ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
       targetRotY = baseRotY + nx * 0.32;
       targetRotX = baseRotX + ny * 0.18;
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      if (theaterOpenRef.current) {
+        touchSwipeStart = { x: e.clientX, y: e.clientY };
+        return;
+      }
       dragActive = true;
       lastX = e.clientX;
       lastY = e.clientY;
-      container.setPointerCapture?.(e.pointerId);
+      canvasEl.setPointerCapture?.(e.pointerId);
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      dragActive = false;
-      container.releasePointerCapture?.(e.pointerId);
+      const start = pointerDownPos;
+      pointerDownPos = null;
+      const dist = start
+        ? Math.hypot(e.clientX - start.x, e.clientY - start.y)
+        : 999;
+
+      if (!theaterOpenRef.current) {
+        dragActive = false;
+        canvasEl.releasePointerCapture?.(e.pointerId);
+        if (dist < 6 && raycastScreen(e.clientX, e.clientY)) {
+          openTheater();
+        }
+        return;
+      }
+
+      if (dist < 6) {
+        const hit = raycastScreen(e.clientX, e.clientY);
+        if (hit && hit.uv) {
+          arcadeEngine.handleUvClick(hit.uv.x, hit.uv.y);
+          crtTexture.needsUpdate = true;
+          if (reducedMotion) renderStaticFrame();
+        }
+      } else if (
+        dist >= 20 &&
+        touchSwipeStart &&
+        arcadeEngine.getScreen() === "playing"
+      ) {
+        const dx = e.clientX - touchSwipeStart.x;
+        const dy = e.clientY - touchSwipeStart.y;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          arcadeEngine.handleInput(dx > 0 ? "RIGHT" : "LEFT");
+        } else {
+          arcadeEngine.handleInput(dy > 0 ? "DOWN" : "UP");
+        }
+      }
+      touchSwipeStart = null;
     };
 
     const onPointerLeave = () => {
       dragActive = false;
+      arcadeEngine.setHovered(false);
+      setScreenHovered(false);
       if (!reducedMotion) {
         targetRotX = baseRotX;
         targetRotY = baseRotY;
       }
     };
 
-    container.addEventListener("pointermove", onPointerMove);
-    container.addEventListener("pointerdown", onPointerDown);
-    container.addEventListener("pointerup", onPointerUp);
-    container.addEventListener("pointerleave", onPointerLeave);
-
-    const ro = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      const w = Math.max(100, entry.contentRect.width);
-      const h = Math.max(100, entry.contentRect.height);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      if (reducedMotion) renderStaticFrame();
-    });
-    ro.observe(container);
+    canvasEl.addEventListener("pointermove", onPointerMove);
+    canvasEl.addEventListener("pointerdown", onPointerDown);
+    canvasEl.addEventListener("pointerup", onPointerUp);
+    canvasEl.addEventListener("pointerleave", onPointerLeave);
 
     let inViewport = true;
     const io = new IntersectionObserver(
@@ -645,7 +555,7 @@ export function RefractiveHeroScene({
       },
       { threshold: 0.05 },
     );
-    io.observe(container);
+    io.observe(idleEl);
 
     let rafId = 0;
     let elapsed = 0;
@@ -653,7 +563,8 @@ export function RefractiveHeroScene({
 
     const animate = (now: number) => {
       rafId = window.requestAnimationFrame(animate);
-      if (!inViewport) {
+      const inTheater = theaterOpenRef.current;
+      if (!inViewport && !inTheater) {
         lastTime = now;
         return;
       }
@@ -664,20 +575,66 @@ export function RefractiveHeroScene({
 
       syncThemeMaterials();
 
-      // Gentle rhythmic rock instead of full 360 spin so CRT + SNES remain front-facing
-      const swayY = Math.sin(elapsed * 0.7) * 0.14;
-      const floatY = Math.sin(elapsed * 1.15) * 0.04;
+      if (arcadeEngine.step(now)) {
+        crtTexture.needsUpdate = true;
+      }
 
-      const desiredY = targetRotY + swayY + dragOffsetY;
-      const desiredX = THREE.MathUtils.clamp(
-        targetRotX + dragOffsetX,
-        -0.55,
-        0.55,
-      );
+      if (inTheater) {
+        rootGroup.rotation.y += (0 - rootGroup.rotation.y) * 0.14;
+        rootGroup.rotation.x += (0 - rootGroup.rotation.x) * 0.14;
+        deskRig.retroGroup.position.y +=
+          (DESK_LAYOUT.retroGroupOffset[1] - deskRig.retroGroup.position.y) *
+          0.14;
+        camera.position.lerp(zoomCamVec, 0.14);
+        lookAtCurrent.lerp(zoomLookVec, 0.14);
+        camera.lookAt(lookAtCurrent);
 
-      rootGroup.rotation.y += (desiredY - rootGroup.rotation.y) * 0.08;
-      rootGroup.rotation.x += (desiredX - rootGroup.rotation.x) * 0.08;
-      retroGroup.position.y = -0.1 + floatY;
+        // Drive live 3D P1 SNES D-pad & A/B/START animation
+        const pad = arcadeEngine.getActivePadState(now);
+        const dpadTargetX =
+          pad.dir === "UP" ? -0.24 : pad.dir === "DOWN" ? 0.24 : 0;
+        const dpadTargetY =
+          pad.dir === "LEFT" ? -0.24 : pad.dir === "RIGHT" ? 0.24 : 0;
+        deskRig.controllerP1.dpadPivot.rotation.x +=
+          (dpadTargetX - deskRig.controllerP1.dpadPivot.rotation.x) * 0.35;
+        deskRig.controllerP1.dpadPivot.rotation.y +=
+          (dpadTargetY - deskRig.controllerP1.dpadPivot.rotation.y) * 0.35;
+
+        const restZ = deskRig.controllerP1.restingButtonZ;
+        const restStartZ = deskRig.controllerP1.restingStartZ;
+        deskRig.controllerP1.buttonA.position.z +=
+          ((pad.aPressed ? restZ - 0.012 : restZ) -
+            deskRig.controllerP1.buttonA.position.z) *
+          0.4;
+        deskRig.controllerP1.buttonB.position.z +=
+          ((pad.bPressed ? restZ - 0.012 : restZ) -
+            deskRig.controllerP1.buttonB.position.z) *
+          0.4;
+        deskRig.controllerP1.buttonStart.position.z +=
+          ((pad.startPressed ? restStartZ - 0.01 : restStartZ) -
+            deskRig.controllerP1.buttonStart.position.z) *
+          0.4;
+      } else {
+        const swayY = Math.sin(elapsed * 0.7) * 0.14;
+        const floatY = Math.sin(elapsed * 1.15) * 0.04;
+        const desiredY = targetRotY + swayY + dragOffsetY;
+        const desiredX = THREE.MathUtils.clamp(
+          targetRotX + dragOffsetX,
+          -0.55,
+          0.55,
+        );
+
+        rootGroup.rotation.y += (desiredY - rootGroup.rotation.y) * 0.08;
+        rootGroup.rotation.x += (desiredX - rootGroup.rotation.x) * 0.08;
+        deskRig.retroGroup.position.y +=
+          (DESK_LAYOUT.retroGroupOffset[1] +
+            floatY -
+            deskRig.retroGroup.position.y) *
+          0.12;
+        camera.position.lerp(idleCamVec, 0.12);
+        lookAtCurrent.lerp(idleLookVec, 0.12);
+        camera.lookAt(lookAtCurrent);
+      }
 
       renderer.render(scene, camera);
     };
@@ -691,26 +648,157 @@ export function RefractiveHeroScene({
     return () => {
       disposed = true;
       renderOnceRef.current = null;
+      resizeSceneRef.current = null;
+      engineRef.current = null;
+      rendererRef.current = null;
       window.cancelAnimationFrame(rafId);
-      ro.disconnect();
       io.disconnect();
-      container.removeEventListener("pointermove", onPointerMove);
-      container.removeEventListener("pointerdown", onPointerDown);
-      container.removeEventListener("pointerup", onPointerUp);
-      container.removeEventListener("pointerleave", onPointerLeave);
-      renderer.domElement.removeEventListener(
-        "webglcontextlost",
-        onContextLost,
-      );
-      geometries.forEach((g) => g.dispose());
+      canvasEl.removeEventListener("pointermove", onPointerMove);
+      canvasEl.removeEventListener("pointerdown", onPointerDown);
+      canvasEl.removeEventListener("pointerup", onPointerUp);
+      canvasEl.removeEventListener("pointerleave", onPointerLeave);
+      canvasEl.removeEventListener("webglcontextlost", onContextLost);
+      arcadeEngine.dispose();
+      deskRig.geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
       crtTexture.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
+      canvasEl.parentNode?.removeChild(canvasEl);
+    };
+  }, [fallbackMode, glbUrl, openTheater]);
+
+  // Reparent the live WebGL canvas seamlessly between hero stage and body portal
+  useEffect(() => {
+    if (fallbackMode) return;
+    theaterOpenRef.current = theaterOpen;
+    const renderer = rendererRef.current;
+    const host = theaterOpen ? theaterMountRef.current : idleMountRef.current;
+    if (!renderer || !host) return;
+
+    if (renderer.domElement.parentNode !== host) {
+      host.appendChild(renderer.domElement);
+    }
+
+    const syncSize = () => {
+      const w = host.clientWidth || window.innerWidth;
+      const h = host.clientHeight || window.innerHeight;
+      resizeSceneRef.current?.(w, h);
+    };
+    syncSize();
+    renderOnceRef.current?.();
+
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(host);
+
+    if (theaterOpen) {
+      document.body.style.overflow = "hidden";
+      window.requestAnimationFrame(() => {
+        theaterDialogRef.current?.focus();
+      });
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      ro.disconnect();
+      if (theaterOpen) {
+        document.body.style.overflow = "";
       }
     };
-  }, [glbUrl]);
+  }, [theaterOpen, fallbackMode]);
+
+  // Keyboard routing while theater mode is active
+  useEffect(() => {
+    if (!theaterOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const engine = engineRef.current;
+      if (!engine) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeTheater();
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest("[data-theater-toolbar]") &&
+        (e.key === "Enter" || e.key === " ")
+      ) {
+        return;
+      }
+
+      const screen = engine.getScreen();
+
+      if (screen === "name_entry") {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          sendPadInput("UP");
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          sendPadInput("DOWN");
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          sendPadInput("LEFT");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          sendPadInput("RIGHT");
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          sendPadInput("BACKSPACE");
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          sendPadInput("A");
+        } else if (
+          e.key.length === 1 &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          /^[a-zA-Z0-9 _.-]$/.test(e.key)
+        ) {
+          e.preventDefault();
+          sendPadInput("CHAR", e.key);
+        }
+        return;
+      }
+
+      if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        toggleMute();
+        return;
+      }
+
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        sendPadInput("UP");
+      } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        sendPadInput("DOWN");
+      } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        sendPadInput("LEFT");
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        sendPadInput("RIGHT");
+      } else if (e.key === "p" || e.key === "P") {
+        e.preventDefault();
+        sendPadInput("START");
+      } else if (e.key === " ") {
+        e.preventDefault();
+        sendPadInput(screen === "playing" || screen === "paused" ? "START" : "A");
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        sendPadInput("A");
+      } else if (e.key === "Backspace" || e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        sendPadInput("B");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [theaterOpen, closeTheater, toggleMute, sendPadInput]);
 
   if (fallbackMode) {
     return (
@@ -721,11 +809,157 @@ export function RefractiveHeroScene({
   }
 
   return (
-    <div
-      ref={containerRef}
-      aria-label="Interactive 3D retro computer, mechanical keyboard, and SNES controller. Drag to rotate."
-      role="img"
-      className={`relative cursor-grab active:cursor-grabbing select-none ${className}`}
-    />
+    <div className={`relative ${className}`}>
+      <div
+        ref={idleMountRef}
+        aria-label="Interactive 3D retro desk with CRT monitor, mechanical keyboard, and two SNES controllers. Drag to rotate or click the monitor screen to play."
+        role="img"
+        className={`h-full w-full select-none ${
+          screenHovered ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
+        }`}
+      />
+
+      <button
+        ref={triggerBtnRef}
+        type="button"
+        onClick={openTheater}
+        aria-label="Open interactive 8-bit Snake inside 3D CRT monitor"
+        className="sr-only focus:not-sr-only focus:absolute focus:bottom-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-30 focus:bg-[#08090c] focus:border focus:border-[#ff1e38] focus:px-3.5 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+      >
+        Open CRT arcade
+      </button>
+
+      <p className="sr-only" aria-live="polite">
+        {liveStatus}
+      </p>
+
+      {theaterOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={theaterDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="8-bit NES Snake CRT Arcade"
+            className="fixed inset-0 z-[100] flex flex-col overscroll-contain bg-[#08090c]/92 backdrop-blur-sm focus:outline-none"
+          >
+            {/* Full-viewport 3D canvas stage */}
+            <div ref={theaterMountRef} className="relative flex-1 min-h-0 w-full" />
+
+            {/* Top-right minimal theater controls */}
+            <div
+              data-theater-toolbar
+              className="fixed right-4 top-4 sm:right-6 sm:top-6 z-[110] flex items-center gap-2.5"
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  toggleMute();
+                  if (e.detail > 0) {
+                    theaterDialogRef.current?.focus();
+                  }
+                }}
+                aria-label={muted ? "Unmute arcade sound" : "Mute arcade sound"}
+                aria-pressed={muted}
+                className="inline-flex min-h-11 items-center gap-2 border border-[#212327] bg-[#12141a]/95 px-3.5 py-2 text-xs font-medium text-white transition-[background-color,color,border-color] duration-150 ease-out hover:border-[#ff1e38] hover:text-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+              >
+                {muted ? (
+                  <FiVolumeX size={15} aria-hidden="true" />
+                ) : (
+                  <FiVolume2 size={15} aria-hidden="true" />
+                )}
+                <span>[M] {muted ? "Muted" : "Sound"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={closeTheater}
+                aria-label="Exit CRT arcade"
+                className="inline-flex min-h-11 items-center gap-2 border border-[#212327] bg-[#12141a]/95 px-3.5 py-2 text-xs font-medium text-white transition-[background-color,color,border-color] duration-150 ease-out hover:border-[#ff1e38] hover:bg-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+              >
+                <FiX size={15} aria-hidden="true" />
+                <span>Exit (Esc)</span>
+              </button>
+            </div>
+
+            {/* Compact mobile / touch NES pad */}
+            <div
+              data-theater-toolbar
+              className="z-[110] flex md:hidden [@media(pointer:coarse)]:flex items-center justify-between gap-4 border-t border-[#212327] bg-[#08090c]/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            >
+              {/* D-pad */}
+              <div className="grid grid-cols-3 grid-rows-3 gap-1">
+                <span aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("UP")}
+                  aria-label="Up"
+                  className="flex h-11 w-11 items-center justify-center border border-[#34373e] bg-[#12141a] text-white touch-manipulation transition-[border-color,background-color] duration-150 active:border-[#ff1e38] active:bg-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                >
+                  <FiArrowUp size={18} aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("LEFT")}
+                  aria-label="Left"
+                  className="flex h-11 w-11 items-center justify-center border border-[#34373e] bg-[#12141a] text-white touch-manipulation transition-[border-color,background-color] duration-150 active:border-[#ff1e38] active:bg-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                >
+                  <FiArrowLeft size={18} aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" className="h-11 w-11 bg-[#12141a]/40" />
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("RIGHT")}
+                  aria-label="Right"
+                  className="flex h-11 w-11 items-center justify-center border border-[#34373e] bg-[#12141a] text-white touch-manipulation transition-[border-color,background-color] duration-150 active:border-[#ff1e38] active:bg-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                >
+                  <FiArrowRight size={18} aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("DOWN")}
+                  aria-label="Down"
+                  className="flex h-11 w-11 items-center justify-center border border-[#34373e] bg-[#12141a] text-white touch-manipulation transition-[border-color,background-color] duration-150 active:border-[#ff1e38] active:bg-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                >
+                  <FiArrowDown size={18} aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" />
+              </div>
+
+              {/* START, B, A buttons */}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("START")}
+                  aria-label="Start or Pause"
+                  className="flex min-h-11 min-w-14 items-center justify-center border border-[#34373e] bg-[#12141a] px-3 text-xs font-semibold text-[#dadbdf] touch-manipulation transition-[border-color,background-color] duration-150 active:border-[#ff1e38] active:bg-[#ff1e38] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                >
+                  START
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("B")}
+                  aria-label="B Button"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-[#34373e] bg-[#12141a] text-sm font-bold text-white touch-manipulation transition-[border-color,background-color] duration-150 active:border-[#ff1e38] active:bg-[#ff1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                >
+                  B
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendPadInput("A")}
+                  aria-label="A Button"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ff1e38] bg-[#ff1e38] text-sm font-bold text-white touch-manipulation transition-[opacity,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                >
+                  A
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 }
