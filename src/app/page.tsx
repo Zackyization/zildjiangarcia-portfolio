@@ -214,43 +214,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* 5.Snake Teaser */}
-      <section className="border-t border-[var(--hairline)] py-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-8 space-y-4">
-            <h2 className="font-[var(--font-display)] text-[28px] font-bold text-[var(--ink-primary)]">
-              Multiver Snake
-            </h2>
-            <p className="text-base text-[var(--ink-secondary)] max-w-[54ch]">
-              If you want a quick break, play a round of snake with Multiver.
-              Grab hippodog snacks and Clean UI pills, then throw your nickname
-              up on the top 10 leaderboard.
-            </p>
-            {/* TODO: Rebrand multiver and find a way to rephrase the snake portion accordingly */}
-            <div className="pt-2">
-              <Link
-                href="/play"
-                className="inline-flex items-center gap-2 bg-[var(--ink-primary)] px-6 py-3 text-base font-semibold text-[var(--bg-base)] transition-[background-color,color,transform] duration-150 ease-out hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-              >
-                <span>Play Multiver Snake</span>
-                <FiArrowUpRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="md:col-span-4 flex md:justify-end">
-            <div className="relative h-40 w-full max-w-[280px] border border-[var(--hairline)] bg-[#f7f7f8] p-4">
-              <Image
-                src="/assets/error_hippo_dogs.svg"
-                alt="Multiver and his fellow hippodogs"
-                fill
-                className="object-contain p-3"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -10,7 +10,6 @@ import styles from "./Navbar.module.css";
 const NAV_LINKS = [
   { href: "/works", label: "Works" },
   { href: "/lab", label: "UI Lab" },
-  { href: "/play", label: "Snake" },
 ];
 
 export function Navbar() {
@@ -141,12 +140,7 @@ export function Navbar() {
         </div>
 
         <ul className="mt-8 space-y-5">
-          {[
-            { href: "/", label: "Home" },
-            { href: "/works", label: "Works" },
-            { href: "/lab", label: "UI Lab" },
-            { href: "/play", label: "Snake" },
-          ].map((item) => (
+          {[{ href: "/", label: "Home" }, ...NAV_LINKS].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}

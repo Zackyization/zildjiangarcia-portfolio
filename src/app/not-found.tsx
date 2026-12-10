@@ -5,7 +5,7 @@ import { generatePageMetadata } from "@/lib/metadata";
 export const metadata = generatePageMetadata({
   title: "Page Not Found",
   description:
-    "Looks like that page does not exist. Head back home or play Multiver Snake.",
+    "Looks like that page does not exist. Head back home or view works.",
   path: "/404",
   keywords: ["404", "Page Not Found"],
   noIndex: true,
@@ -40,10 +40,10 @@ export default function NotFound() {
           Back home
         </Link>
         <Link
-          href="/play"
+          href="/works"
           className="border border-[var(--hairline)] px-6 py-3 text-sm font-medium text-[var(--ink-primary)] transition-[border-color,color] duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          Play Multiver Snake
+          View works
         </Link>
       </div>
     </div>

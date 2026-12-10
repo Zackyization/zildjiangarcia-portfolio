@@ -81,14 +81,6 @@ export function Footer() {
                   UI Lab
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/play"
-                  className="text-[var(--ink-secondary)] transition-[color] duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                >
-                  Multiver Snake
-                </Link>
-              </li>
             </ul>
           </nav>
         </div>
