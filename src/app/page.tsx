@@ -163,7 +163,7 @@ export default function Home() {
       <section className="border-t border-[var(--hairline)] py-20 sm:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5">
-            <div className="relative aspect-square w-full max-w-md border border-[var(--hairline)] bg-[var(--bg-surface)] p-6">
+            <div className="relative aspect-square w-full max-w-md p-6">
               {/* TODO: Change this picture to something else, a picture of your google headshot? */}
               <Image
                 src="/assets/home/zj_blob.png"
@@ -176,7 +176,7 @@ export default function Home() {
 
           <div className="lg:col-span-7 space-y-6">
             <h2 className="font-[var(--font-display)] text-[28px] font-bold text-[var(--ink-primary)]">
-              How I work
+              How I Work
             </h2>
 
             <div className="space-y-4 text-base text-[var(--ink-secondary)] max-w-[62ch]">

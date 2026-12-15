@@ -1450,7 +1450,7 @@ export class CrtArcadeEngine {
 
     // Pixel title banner
     drawPixelText(ctx, "SNAKE", 160, 34, PALETTE.white, 3, "center");
-    drawPixelText(ctx, "// 94", 160, 62, PALETTE.crimson, 2, "center");
+    drawPixelText(ctx, "// CHOMP CHOMP!", 160, 62, PALETTE.crimson, 2, "center");
 
     // Mini decorative pixel snake above menu
     const py = 86;
@@ -1479,7 +1479,7 @@ export class CrtArcadeEngine {
     );
 
     // Menu options
-    const items = ["1P START", "ENTER NAME", "TOP 10 BOARD"];
+    const items = ["START", "ENTER NAME", "TOP 10 BOARD"];
     const blink = Math.floor(nowMs / 350) % 2 === 0;
 
     items.forEach((label, idx) => {

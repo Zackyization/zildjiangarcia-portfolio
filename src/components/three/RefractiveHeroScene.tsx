@@ -819,16 +819,6 @@ export function RefractiveHeroScene({
         }`}
       />
 
-      <button
-        ref={triggerBtnRef}
-        type="button"
-        onClick={openTheater}
-        aria-label="Open interactive 8-bit Snake inside 3D CRT monitor"
-        className="sr-only focus:not-sr-only focus:absolute focus:bottom-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-30 focus:bg-[#08090c] focus:border focus:border-[#ff1e38] focus:px-3.5 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
-      >
-        Open CRT arcade
-      </button>
-
       <p className="sr-only" aria-live="polite">
         {liveStatus}
       </p>
